@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS - Student Monitoring System</title>
+    <link rel="stylesheet" href="app.css">
+    <!-- గూగుల్ ఫాంట్స్ & ఐకాన్స్ -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
+</head>
+<body>
+
+    <!-- మొబైల్ యాప్ కంటైనర్ (యాప్ లాగా కనిపించడానికి) -->
+    <div class="app-container">
+        
+        <!-- యాప్ హెడర్ -->
+        <header class="app-header">
+            <div class="logo-box">
+                <i class="fa-solid fa-graduation-cap app-icon"></i>
+                <h2>SMS Portal</h2>
+            </div>
+            <p>Student Monitoring System</p>
+        </header>
+
+        <!-- 1. లాగిన్ స్క్రీన్ -->
+        <div id="loginScreen" class="screen active">
+            <div class="welcome-text">
+                <h3>Welcome Back</h3>
+                <p>Please select your role to login</p>
+            </div>
+
+            <!-- రోల్ సెలెక్షన్ బటన్స్ -->
+            <div class="role-selector">
+                <button class="role-btn active" onclick="setRole('admin')"><i class="fa-solid fa-user-shield"></i> Admin</button>
+                <button class="role-btn" onclick="setRole('teacher')"><i class="fa-solid fa-chalkboard-user"></i> Teacher</button>
+                <button class="role-btn" onclick="setRole('student')"><i class="fa-solid fa-user-graduate"></i> Student</button>
+            </div>
+
+            <!-- లాగిన్ ఫామ్ -->
+            <div class="input-group">
+                <label id="usernameLabel">Admin Username</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="usernameInput" placeholder="Enter username...">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="passwordInput" placeholder="Enter password...">
+                </div>
+            </div>
+
+            <button class="main-btn" onclick="handleLogin()">Login <i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+            <p id="loginError" class="error-msg"></p>
+        </div>
+
+        <!-- 2. అడ్మిన్ డాష్‌బోర్డ్ స్క్రీన్ -->
+        <div id="adminDashboard" class="screen">
+            <div class="dashboard-header">
+                <h4><i class="fa-solid fa-user-shield"></i> Admin Panel</h4>
+                <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+            
+            <div class="card">
+                <h5>Create Teacher Login</h5>
+                <div class="input-group">
+                    <input type="text" id="newTeacherName" placeholder="Teacher Name">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="newTeacherUser" placeholder="Assign Username">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="newTeacherPass" placeholder="Assign Password">
+                </div>
+                <button class="action-btn" onclick="createTeacher()">Create Account</button>
+            </div>
+
+            <div class="card">
+                <h5>Active Teachers</h5>
+                <ul id="teachersList" class="data-list">
+                    <!-- టీచర్ల లిస్ట్ ఇక్కడ యాడ్ అవుతుంది -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. టీచర్ డాష్‌బోర్డ్ స్క్రీన్ -->
+        <div id="teacherDashboard" class="screen">
+            <div class="dashboard-header">
+                <h4><i class="fa-solid fa-chalkboard-user"></i> Teacher Panel</h4>
+                <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+
+            <div class="card">
+                <h5>Mark Attendance</h5>
+                <p class="date-text"><i class="fa-solid fa-calendar-day"></i> Today: <span id="currentDate"></span></p>
+                <div class="attendance-list" id="studentAttendanceList">
+                    <!-- విద్యార్థుల అటెండెన్స్ లిస్ట్ -->
+                </div>
+                <button class="action-btn success" onclick="submitAttendance()">Submit Attendance</button>
+            </div>
+
+            <div class="card">
+                <h5>Add New Student</h5>
+                <div class="input-group"><input type="text" id="newStudentName" placeholder="Student Name"></div>
+                <div class="input-group"><input type="text" id="newStudentUser" placeholder="Username"></div>
+                <div class="input-group"><input type="password" id="newStudentPass" placeholder="Password"></div>
+                <button class="action-btn" onclick="createStudent()">Add Student</button>
+            </div>
+        </div>
+
+        <!-- 4. స్టూడెంట్ డాష్‌బోర్డ్ స్క్రీన్ -->
+        <div id="studentDashboard" class="screen">
+            <div class="dashboard-header">
+                <h4><i class="fa-solid fa-user-graduate"></i> Student Dashboard</h4>
+                <button class="logout-btn" onclick="logout()"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+
+            <div class="student-profile">
+                <div class="avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                <h4 id="studentProfileName">Kranthi Kumar</h4>
+                <p>Status: Active Student</p>
+            </div>
+
+            <!-- అటెండెన్స్ పర్సంటేజ్ చార్ట్ బాక్స్ -->
+            <div class="card attendance-card">
+                <h5>Attendance Overview</h5>
+                <div class="progress-box">
+                    <div class="circle-progress">
+                        <span id="attendancePercentage">0%</span>
+                    </div>
+                </div>
+                <div class="stats-row">
+                    <div><p>Conducted</p><strong id="statsConducted">0 Days</strong></div>
+                    <div><p>Present</p><strong id="statsPresent">0 Days</strong></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
