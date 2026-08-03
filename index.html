@@ -2,96 +2,97 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>SMS - Student Monitoring System</title>
-    <!-- ప్రొఫెషనల్ మొబైల్ UI కోసం టెయిల్ విండ్ సిఎస్ఎస్ మరియు ఫాంట్స్ -->
+    <!-- లగ్జరీ మొబైల్ UI కోసం టెయిల్ విండ్ మరియు గూగుల్ ఫాంట్స్ -->
     <script src="https://tailwindcss.com"></script>
     <link href="https://googleapis.com" rel="stylesheet">
     <link rel="stylesheet" href="https://cloudflare.com">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; }
-        .mobile-viewport { width: 100%; max-width: 430px; height: 100vh; min-height: -webkit-fill-available; display: flex; flex-direction: column; background: #0f172a; margin: 0 auto; position: relative; overflow: hidden; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+        .mobile-viewport { width: 100%; max-width: 430px; height: 100vh; min-height: -webkit-fill-available; display: flex; flex-direction: column; background: #ffffff; margin: 0 auto; position: relative; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .gradient-bg { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .app-gradient { background: linear-gradient(135deg, #3b82f6 0%, #1e4ed8 100%); }
+        .circle-ring { transition: stroke-dashoffset 0.5s ease; }
     </style>
 </head>
 <body class="flex justify-center items-center min-h-screen">
 
-    <div class="mobile-viewport text-slate-200">
+    <div class="mobile-viewport text-slate-800">
         
-        <!-- ---------------- 1. ప్రొఫెషనల్ లాగిన్ స్క్రీన్ ---------------- -->
-        <div id="loginScreen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto hide-scrollbar">
-            <div class="mt-8 text-center">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl gradient-bg text-white text-3xl mb-4 shadow-lg shadow-blue-500/30">
+        <!-- ---------------- 1. లగ్జరీ లాగిన్ స్క్రీన్ ---------------- -->
+        <div id="loginScreen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto hide-scrollbar bg-slate-50">
+            <div class="mt-12 text-center">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl app-gradient text-white text-4xl mb-4 shadow-xl shadow-blue-600/30">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <h2 class="text-2xl font-extrabold tracking-tight text-white">SMS Portal</h2>
-                <p class="text-sm text-slate-400 mt-1">Student Monitoring System</p>
+                <h2 class="text-3xl font-black tracking-tight text-slate-900">SMS Portal</h2>
+                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">Student Monitoring System</p>
             </div>
 
             <div class="my-auto space-y-6">
-                <!-- మోడ్రన్ రోల్ సెలెక్టర్ బాక్స్ -->
-                <div class="bg-slate-800/50 p-1.5 rounded-xl flex border border-slate-700/50">
-                    <button id="role-admin" onclick="setRole('admin')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-white gradient-bg shadow-md">Admin</button>
-                    <button id="role-teacher" onclick="setRole('teacher')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-slate-400">Teacher</button>
-                    <button id="role-student" onclick="setRole('student')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-slate-400">Student</button>
+                <!-- మోడ్రన్ సెగ్మెంటెడ్ రోల్ కంట్రోల్ -->
+                <div class="bg-slate-200/80 p-1 rounded-2xl flex border border-slate-300/30">
+                    <button id="role-admin" onclick="setRole('admin')" class="flex-1 py-3 rounded-ece rounded-xl text-xs font-bold transition-all text-white app-gradient shadow-md">Admin</button>
+                    <button id="role-teacher" onclick="setRole('teacher')" class="flex-1 py-3 rounded-xl text-xs font-bold transition-all text-slate-600">Teacher</button>
+                    <button id="role-student" onclick="setRole('student')" class="flex-1 py-3 rounded-xl text-xs font-bold transition-all text-slate-600">Student</button>
                 </div>
 
-                <!-- ఇన్‌పుట్ ఫీల్డ్స్ -->
+                <!-- ప్రీమియం ఇన్‌పుట్స్ -->
                 <div class="space-y-4">
                     <div>
-                        <label id="usernameLabel" class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Admin Username</label>
+                        <label id="usernameLabel" class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Admin Username</label>
                         <div class="relative">
-                            <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-                            <input type="text" id="usernameInput" class="w-full bg-slate-900 border border-slate-700/60 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-blue-500 transition-all placeholder-slate-600" placeholder="Username">
+                            <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                            <input type="text" id="usernameInput" class="w-full bg-white border border-slate-200 rounded-2xl py-4 pl-12 pr-4 text-sm font-medium text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder-slate-400 shadow-sm" placeholder="Username">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wider">Password</label>
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Password</label>
                         <div class="relative">
-                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-                            <input type="password" id="passwordInput" class="w-full bg-slate-900 border border-slate-700/60 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-blue-500 transition-all placeholder-slate-600" placeholder="••••••••">
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                            <input type="password" id="passwordInput" class="w-full bg-white border border-slate-200 rounded-2xl py-4 pl-12 pr-4 text-sm font-medium text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all placeholder-slate-400 shadow-sm" placeholder="••••••••">
                         </div>
                     </div>
                 </div>
 
-                <button onclick="handleLogin()" class="w-full gradient-bg text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                    Sign In <i class="fa-solid fa-arrow-right"></i>
+                <button onclick="handleLogin()" class="w-full app-gradient text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 text-sm tracking-wide">
+                    Sign In <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>
-                <p id="loginError" class="text-xs text-rose-500 text-center font-medium h-4"></p>
+                <p id="loginError" class="text-xs text-rose-600 text-center font-semibold h-4"></p>
             </div>
 
-            <div class="text-center text-xs text-slate-500 pb-2">
-                Secure Cloud Authentication Enabled
+            <div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest pb-2">
+                Powered by Google Cloud Firebase
             </div>
         </div>
 
         <!-- ---------------- 2. ప్రొఫెషనల్ అడ్మిన్ డాష్‌బోర్డ్ ---------------- -->
-        <div id="adminDashboard" class="hidden flex-1 flex flex-col overflow-hidden">
-            <div class="p-5 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <div id="adminDashboard" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
+            <div class="p-5 bg-white border-b border-slate-100 flex justify-between items-center shadow-sm">
                 <div>
-                    <h3 class="font-extrabold text-lg text-white">Admin Control</h3>
-                    <p class="text-xs text-slate-400">Manage School Faculty</p>
+                    <h3 class="font-black text-xl text-slate-900">Admin Control</h3>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-0.5">Faculty Database</p>
                 </div>
-                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center active:scale-95 transition-all"><i class="fa-solid fa-power-off"></i></button>
+                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center active:scale-95 transition-all shadow-sm"><i class="fa-solid fa-power-off"></i></button>
             </div>
             
-            <div class="flex-1 p-5 overflow-y-auto space-y-6 hide-scrollbar">
-                <!-- క్రియేట్ అకౌంట్ కార్డ్ -->
-                <div class="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl space-y-4">
-                    <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-user-plus text-blue-500"></i> Create Teacher Login</h4>
-                    <input type="text" id="newTeacherName" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-blue-500" placeholder="Full Name">
-                    <input type="text" id="newTeacherUser" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-blue-500" placeholder="Username">
-                    <input type="password" id="newTeacherPass" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-blue-500" placeholder="Password">
-                    <button onclick="createTeacher()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs transition-all shadow-md shadow-blue-600/10">Register Faculty</button>
+            <div class="flex-1 p-5 overflow-y-auto space-y-5 hide-scrollbar pb-24">
+                <!-- క్రియేట్ ఫ్యాకల్టీ కార్డ్ -->
+                <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm space-y-4">
+                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2"><i class="fa-solid fa-user-plus text-blue-600"></i> Register Teacher Account</h4>
+                    <input type="text" id="newTeacherName" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-600" placeholder="Teacher Full Name">
+                    <input type="text" id="newTeacherUser" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-600" placeholder="Assign Username">
+                    <input type="password" id="newTeacherPass" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none focus:border-blue-600" placeholder="Assign Password">
+                    <button onclick="createTeacher()" class="w-full app-gradient text-white font-bold py-3.5 rounded-xl text-xs transition-all shadow-md shadow-blue-600/10">Add to Cloud Systems</button>
                 </div>
 
                 <!-- లిస్ట్ కార్డ్ -->
-                <div class="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl">
-                    <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-list-check text-indigo-500"></i> Registered Teachers</h4>
-                    <div id="teachersList" class="space-y-2 text-xs">
+                <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm">
+                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-50 pb-2"><i class="fa-solid fa-users text-indigo-600"></i> Active Faculty Staff</h4>
+                    <div id="teachersList" class="space-y-2.5 text-xs font-medium">
                         <!-- జేఎస్ ద్వారా లోడ్ అవుతుంది -->
                     </div>
                 </div>
@@ -99,30 +100,26 @@
         </div>
 
         <!-- ---------------- 3. ప్రొఫెషనల్ టీచర్ డాష్‌బోర్డ్ ---------------- -->
-        <div id="teacherDashboard" class="hidden flex-1 flex flex-col overflow-hidden">
-            <div class="p-5 bg-slate-900 border-b border-slate-800 flex justify-between items-center">
+        <div id="teacherDashboard" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
+            <!-- టాప్ హెడర్ -->
+            <div class="p-5 bg-white border-b border-slate-100 flex justify-between items-center shadow-sm">
                 <div>
-                    <h3 class="font-extrabold text-lg text-white">Teacher Panel</h3>
-                    <p class="text-xs text-slate-400" id="teacherClassLabel">Classroom Ledger</p>
+                    <h3 class="font-black text-xl text-slate-900">Class Classroom</h3>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-0.5" id="teacherClassLabel">Attendance Ledger</p>
                 </div>
-                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center active:scale-95 transition-all"><i class="fa-solid fa-power-off"></i></button>
+                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center active:scale-95 transition-all shadow-sm"><i class="fa-solid fa-power-off"></i></button>
             </div>
 
-            <div class="flex-1 p-5 overflow-y-auto space-y-6 hide-scrollbar">
-                <!-- రోజూవారీ హాజరు ప్యానెల్ -->
-                <div class="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl space-y-4">
-                    <div class="flex justify-between items-center">
-                        <h4 class="text-sm font-bold text-white"><i class="fa-solid fa-check-to-slot text-emerald-500"></i> Mark Attendance</h4>
-                        <span class="text-[11px] bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-md text-emerald-400 font-medium" id="currentDate"></span>
-                    </div>
-                    <div class="space-y-2 max-h-[220px] overflow-y-auto hide-scrollbar" id="studentAttendanceList">
-                        <!-- రోస్ ఇక్కడ యాడ్ అవుతాయి -->
-                    </div>
-                    <button onclick="submitAttendance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs transition-all shadow-md shadow-emerald-600/10">Submit Attendance to Cloud</button>
-                </div>
-
-                <!-- స్టూడెంట్ రిజిస్ట్రేషన్ -->
-                <div class="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl space-y-4">
-                    <h4 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-user-plus text-indigo-500"></i> Admission (New Student)</h4>
-                    <input type="text" id="newStudentName" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-blue-500" placeholder="Student Name">
-                    <input type="text" id="newStudentUser" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-white focus:outline-none focus:border-blue-500" placeholder="Username (Roll No)">
+            <!-- మెయిన్ సబ్‌ స్క్రీన్స్ కంటైనర్ -->
+            <div class="flex-1 overflow-y-auto hide-scrollbar pb-24">
+                
+                <!-- టీచర్ సబ్-స్క్రీన్ 1: అటెండెన్స్ మార్కింగ్ (Default) -->
+                <div id="subScreenAttendance" class="p-5 space-y-5">
+                    <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-50 pb-2">
+                            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider"><i class="fa-solid fa-calendar-check text-emerald-600"></i> Daily Attendance Roll</h4>
+                            <span class="text-[10px] bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg text-emerald-600 font-bold uppercase tracking-wider" id="currentDate"></span>
+                        </div>
+                        <div class="space-y-2.5 max-h-[350px] overflow-y-auto hide-scrollbar" id="studentAttendanceList">
+                            <!-- స్టూడెంట్ రోస్ -->
+                        </div>
