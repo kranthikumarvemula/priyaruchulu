@@ -3,282 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>SMS - Student Monitoring System</title>
-    <!-- Professional Mobile UI Library -->
+    <title>SMS - Teacher Portal</title>
+    <!-- Premium Mobile UI Library -->
     <script src="https://tailwindcss.com"></script>
     <link href="https://googleapis.com" rel="stylesheet">
     <link rel="stylesheet" href="https://cloudflare.com">
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
-        .mobile-viewport { width: 100%; max-width: 430px; height: 100vh; min-height: -webkit-fill-available; display: flex; flex-direction: column; background: #ffffff; margin: 0 auto; position: relative; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b0f19; }
+        .mobile-viewport { width: 100%; max-width: 430px; height: 100vh; min-height: -webkit-fill-available; display: flex; flex-direction: column; background: #0f172a; margin: 0 auto; position: relative; overflow: hidden; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .app-gradient { background: linear-gradient(135deg, #3b82f6 0%, #1e4ed8 100%); }
+        .app-gradient { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .school-bg { background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.6), rgba(15, 23, 42, 0.95)), url('https://unsplash.com'); background-size: cover; background-position: center; }
         .circle-ring { transition: stroke-dashoffset 0.5s ease; }
     </style>
 </head>
 <body class="flex justify-center items-center min-h-screen">
-    <div class="mobile-viewport text-slate-800">
-        <!-- 1. Luxury Login Screen -->
-        <div id="loginScreen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto hide-scrollbar bg-slate-50">
-            <div class="mt-12 text-center">
-                <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl app-gradient text-white text-4xl mb-4 shadow-xl shadow-blue-600/30">
+
+    <div class="mobile-viewport text-slate-200">
+        
+        <!-- 1. ప్రొఫెషనల్ లాగిన్ స్క్రీన్ (School Photo Background) -->
+        <div id="loginScreen" class="flex-1 flex flex-col justify-between p-6 overflow-y-auto hide-scrollbar school-bg">
+            <div class="mt-8 text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl app-gradient text-white text-3xl mb-3 shadow-lg shadow-blue-500/30">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <h2 class="text-3xl font-black tracking-tight text-slate-900">SMS Portal</h2>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-1">Student Monitoring System</p>
+                <h2 class="text-2xl font-extrabold tracking-tight text-white">SMS Portal</h2>
+                <p class="text-xs text-slate-300 mt-1 uppercase tracking-wider font-semibold">Student Monitoring System</p>
             </div>
-            <div class="my-auto space-y-6">
-                <div class="bg-slate-200/80 p-1 rounded-2xl flex border border-slate-300/30">
-                    <button id="role-admin" onclick="setRole('admin')" class="flex-1 py-3 rounded-xl text-xs font-bold transition-all text-white app-gradient shadow-md">Admin</button>
-                    <button id="role-teacher" onclick="setRole('teacher')" class="flex-1 py-3 rounded-xl text-xs font-bold transition-all text-slate-600">Teacher</button>
-                    <button id="role-student" onclick="setRole('student')" class="flex-1 py-3 rounded-xl text-xs font-bold transition-all text-slate-600">Student</button>
+
+            <div class="my-auto space-y-6 bg-slate-900/80 backdrop-blur-md p-5 rounded-2xl border border-slate-700/40">
+                <div class="text-center mb-2">
+                    <h3 class="text-base font-bold text-white">Select Your Role</h3>
                 </div>
+                <!-- రోల్ ఆప్షన్స్ (Teacher / Student / Admin) -->
+                <div class="bg-slate-800/80 p-1 rounded-xl flex border border-slate-700/50">
+                    <button id="role-teacher" onclick="setRole('teacher')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-white app-gradient shadow-md">Teacher</button>
+                    <button id="role-student" onclick="setRole('student')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-slate-400">Student</button>
+                    <button id="role-admin" onclick="setRole('admin')" class="flex-1 py-2.5 rounded-lg text-xs font-bold transition-all text-slate-400">Admin</button>
+                </div>
+
+                <!-- లాగిన్ ఐడీ ఇన్‌పుట్స్ -->
                 <div class="space-y-4">
                     <div>
-                        <label id="usernameLabel" class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Admin Username</label>
+                        <label id="usernameLabel" class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Teacher Username / ID</label>
                         <div class="relative">
-                            <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                            <input type="text" id="usernameInput" class="w-full bg-white border border-slate-200 rounded-2xl py-4 pl-12 pr-4 text-sm font-medium text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all shadow-sm" placeholder="Username">
+                            <i class="fa-solid fa-user-tie absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                            <input type="text" id="usernameInput" class="w-full bg-slate-950 border border-slate-700/60 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-blue-500 transition-all placeholder-slate-600" placeholder="Enter Login ID">
                         </div>
                     </div>
+
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-500 mb-1.5 uppercase tracking-widest">Password</label>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Password</label>
                         <div class="relative">
-                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                            <input type="password" id="passwordInput" class="w-full bg-white border border-slate-200 rounded-2xl py-4 pl-12 pr-4 text-sm font-medium text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all shadow-sm" placeholder="••••••••">
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                            <input type="password" id="passwordInput" class="w-full bg-slate-950 border border-slate-700/60 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-blue-500 transition-all placeholder-slate-600" placeholder="••••••••">
                         </div>
                     </div>
                 </div>
-                <button onclick="handleLogin()" class="w-full app-gradient text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-600/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 text-sm tracking-wide">Sign In <i class="fa-solid fa-arrow-right text-xs"></i></button>
-                <p id="loginError" class="text-xs text-rose-600 text-center font-semibold h-4"></p>
-            </div>
-            <div class="text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest pb-2">Powered by Google Cloud Firebase</div>
-        </div>
 
-        <!-- 2. Admin Portal Screen -->
-        <div id="adminDashboard" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
-            <div class="p-5 bg-white border-b border-slate-100 flex justify-between items-center shadow-sm">
-                <div>
-                    <h3 class="font-black text-xl text-slate-900">Admin Control</h3>
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-0.5">Faculty Database</p>
-                </div>
-                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center active:scale-95 transition-all shadow-sm"><i class="fa-solid fa-power-off"></i></button>
+                <button onclick="handleLogin()" class="w-full app-gradient text-white font-bold py-3.5 rounded-xl shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-sm">
+                    Access Portal <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+                <p id="loginError" class="text-xs text-rose-500 text-center font-medium h-2"></p>
             </div>
-            <div class="flex-1 p-5 overflow-y-auto space-y-5 hide-scrollbar pb-6">
-                <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm space-y-4">
-                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2"><i class="fa-solid fa-user-plus text-blue-600"></i> Register Teacher Account</h4>
-                    <input type="text" id="newTeacherName" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none" placeholder="Teacher Full Name">
-                    <input type="text" id="newTeacherUser" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none" placeholder="Assign Username">
-                    <input type="password" id="newTeacherPass" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none" placeholder="Assign Password">
-                    <button onclick="createTeacher()" class="w-full app-gradient text-white font-bold py-3.5 rounded-xl text-xs transition-all shadow-md shadow-blue-600/10">Add to Cloud Systems</button>
-                </div>
-                <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm">
-                    <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2 border-b border-slate-50 pb-2"><i class="fa-solid fa-users text-indigo-600"></i> Active Faculty Staff</h4>
-                    <div id="teachersList" class="space-y-2.5 text-xs font-medium"></div>
-                </div>
+
+            <div class="text-center text-[10px] text-slate-400 tracking-widest uppercase font-bold">
+                Secured Cloud Architecture
             </div>
         </div>
 
-        <!-- 3. Teacher Portal Screen -->
-        <div id="teacherDashboard" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
-            <div class="p-5 bg-white border-b border-slate-100 flex justify-between items-center shadow-sm">
+        <!-- ---------------- 2. టీచర్ ప్రొఫెషనల్ డాష్‌బోర్డ్ ---------------- -->
+        <div id="teacherDashboard" class="hidden flex-1 flex flex-col overflow-hidden bg-[#0b0f19]">
+            <!-- Top Header -->
+            <div class="p-5 bg-slate-900 border-b border-slate-800 flex justify-between items-center shadow-md z-10">
                 <div>
-                    <h3 class="font-black text-xl text-slate-900">Class Classroom</h3>
-                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider mt-0.5" id="teacherClassLabel">Attendance Ledger</p>
+                    <h3 class="font-black text-lg text-white">Teacher Dashboard</h3>
+                    <p class="text-xs font-semibold text-blue-400 uppercase tracking-wider">Classroom Overview</p>
                 </div>
-                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center active:scale-95 transition-all shadow-sm"><i class="fa-solid fa-power-off"></i></button>
+                <button onclick="logout()" class="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center active:scale-95 transition-all shadow-sm"><i class="fa-solid fa-power-off"></i></button>
             </div>
-            <div class="flex-1 overflow-y-auto hide-scrollbar pb-24">
-                <div id="subScreenAttendance" class="p-5 space-y-5">
-                    <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm space-y-4">
-                        <div class="flex justify-between items-center border-b border-slate-50 pb-2">
-                            <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider"><i class="fa-solid fa-calendar-check text-emerald-600"></i> Daily Attendance Roll</h4>
-                            <span class="text-[10px] bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg text-emerald-600 font-bold uppercase tracking-wider" id="currentDate"></span>
+
+            <!-- Scrollable Content Screen -->
+            <div class="flex-1 p-5 overflow-y-auto space-y-5 hide-scrollbar pb-10">
+                
+                <!-- టూ పైచార్ట్స్ సెక్షన్ (This Month & Today) -->
+                <div class="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl grid grid-cols-2 gap-4">
+                    <!-- Chart 1: This Month Attendance -->
+                    <div class="flex flex-col items-center p-2 bg-slate-950/40 border border-slate-800/50 rounded-xl">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-3 text-center">This Month Class %</p>
+                        <div class="relative w-24 h-24 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="#1e293b" stroke-width="8" fill="transparent" />
+                                <circle id="monthCircle" cx="50" cy="50" r="40" stroke="#3b82f6" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="circle-ring" stroke-linecap="round" />
+                            </svg>
+                            <span id="monthPercentage" class="absolute text-base font-black text-white">0%</span>
                         </div>
-                        <div class="space-y-2.5 max-h-[350px] overflow-y-auto hide-scrollbar" id="studentAttendanceList"></div>
-                        <button onclick="submitAttendance()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl text-xs transition-all shadow-lg shadow-emerald-600/10">Submit Attendance Records</button>
+                    </div>
+
+                    <!-- Chart 2: Today Attendance -->
+                    <div class="flex flex-col items-center p-2 bg-slate-950/40 border border-slate-800/50 rounded-xl">
+                        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-3 text-center">Today Class %</p>
+                        <div class="relative w-24 h-24 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="40" stroke="#1e293b" stroke-width="8" fill="transparent" />
+                                <circle id="todayCircle" cx="50" cy="50" r="40" stroke="#10b981" stroke-width="8" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="circle-ring" stroke-linecap="round" />
+                            </svg>
+                            <span id="todayPercentage" class="absolute text-base font-black text-white">0%</span>
+                        </div>
                     </div>
                 </div>
-                <div id="subScreenAdmission" class="hidden p-5 space-y-5">
-                    <div class="bg-white border border-slate-100 p-5 rounded-3xl shadow-sm space-y-4">
-                        <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2"><i class="fa-solid fa-user-plus text-indigo-600"></i> Student Enrollment</h4>
-                        <input type="text" id="newStudentName" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none" placeholder="Student Full Name">
-                        <input type="text" id="newStudentUser" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none" placeholder="Admission No / Roll No">
-                        <input type="password" id="newStudentPass" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs font-medium text-slate-900 focus:outline-none" placeholder="Set Student Password">
-                        <button onclick="createStudent()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl text-xs transition-all shadow-md shadow-indigo-600/10">Register Student</button>
-                    </div>
-                </div>
-            </div>
-            <div class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-100 h-20 px-10 flex justify-around items-center z-50 shadow-lg">
-                <button id="tabAtt" onclick="switchTeacherTab('attendance')" class="flex flex-col items-center gap-1 text-blue-600"><i class="fa-solid fa-clipboard-user text-xl"></i><span class="text-[10px] font-bold uppercase tracking-wider">Roll Call</span></button>
-    <script type="module">
-        import { initializeApp } from "https://gstatic.com";
-        import { getDatabase, ref, set, get, child, update } from "https://gstatic.com";
 
-        // Firebase credentials synced automatically
-        const firebaseConfig = {
-            apiKey: "AIzaSyAs74p1zS3M-M4GExPC7N2rSyByGkis",
-            authDomain: "://firebaseapp.com",
-            databaseURL: "https://firebaseio.com",
-            projectId: "sms-app-8026c",
-            storageBucket: "://appspot.com",
-            messagingSenderId: "746116706007",
-            appId: "1:746116706007:web:caef938576ebeb7fc84a92"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
-        let currentRole = 'admin';
-
-        window.setRole = function(role) {
-            currentRole = role;
-            document.querySelectorAll('.role-btn').forEach(btn => {
-                btn.classList.remove('app-gradient', 'text-white', 'shadow-md');
-                btn.classList.add('text-slate-600');
-            });
-            const activeBtn = document.getElementById(`role-${role}`);
-            activeBtn.classList.add('app-gradient', 'text-white', 'shadow-md');
-            activeBtn.classList.remove('text-slate-600');
-            document.getElementById("usernameLabel").innerText = role.charAt(0).toUpperCase() + role.slice(1) + " Username";
-            document.getElementById("loginError").innerText = "";
-        }
-
-        window.handleLogin = function() {
-            const user = document.getElementById("usernameInput").value.trim();
-            const pass = document.getElementById("passwordInput").value.trim();
-            const errorText = document.getElementById("loginError");
-            if (!user || !pass) { errorText.innerText = "Please fill in all fields!"; return; }
-
-            if (currentRole === 'admin') {
-                if (user === "admin" && pass === "123") { switchScreen('adminDashboard'); loadAdminData(); }
-                else { errorText.innerText = "Invalid Admin Credentials."; }
-            } else if (currentRole === 'teacher') {
-                get(child(ref(db), `teachers/${user}`)).then((snapshot) => {
-                    if (snapshot.exists() && snapshot.val().password === pass) { switchScreen('teacherDashboard'); loadTeacherData(); }
-                    else { errorText.innerText = "Faculty verification failed."; }
-                });
-            } else if (currentRole === 'student') {
-                get(child(ref(db), `students/${user}`)).then((snapshot) => {
-                    if (snapshot.exists() && snapshot.val().password === pass) { switchScreen('studentDashboard'); loadStudentDashboard(snapshot.val()); }
-                    else { errorText.innerText = "Admission records not found."; }
-                });
-            }
-        }
-
-        function switchScreen(screenId) {
-            document.getElementById("loginScreen").classList.add('hidden');
-            document.getElementById("adminDashboard").classList.add('hidden');
-            document.getElementById("teacherDashboard").classList.add('hidden');
-            document.getElementById("studentDashboard").classList.add('hidden');
-            document.getElementById(screenId).classList.remove('hidden');
-        }
-        window.switchTeacherTab = function(tabName) {
-            const attScreen = document.getElementById("subScreenAttendance");
-            const admScreen = document.getElementById("subScreenAdmission");
-            const tabAttBtn = document.getElementById("tabAtt");
-            const tabAdmBtn = document.getElementById("tabAdm");
-            if (tabName === 'attendance') {
-                attScreen.classList.remove('hidden'); admScreen.classList.add('hidden');
-                tabAttBtn.classList.add('text-blue-600'); tabAttBtn.classList.remove('text-slate-400');
-                tabAdmBtn.classList.add('text-slate-400'); tabAdmBtn.classList.remove('text-blue-600');
-                loadTeacherData();
-            } else {
-                admScreen.classList.remove('hidden'); attScreen.classList.add('hidden');
-                tabAdmBtn.classList.add('text-blue-600'); tabAdmBtn.classList.remove('text-slate-400');
-                tabAttBtn.classList.add('text-slate-400'); tabAttBtn.classList.remove('text-blue-600');
-            }
-        }
-
-        window.createTeacher = function() {
-            const name = document.getElementById("newTeacherName").value.trim();
-            const user = document.getElementById("newTeacherUser").value.trim();
-            const pass = document.getElementById("newTeacherPass").value.trim();
-            if (!name || !user || !pass) return;
-            set(ref(db, 'teachers/' + user), { name: name, username: user, password: pass, class: "Class 10-A" }).then(() => {
-                alert("Faculty synchronized to cloud dataset successfully!"); loadAdminData();
-                document.getElementById("newTeacherName").value = ""; document.getElementById("newTeacherUser").value = ""; document.getElementById("newTeacherPass").value = "";
-            });
-        }
-
-        function loadAdminData() {
-            const list = document.getElementById("teachersList");
-            list.innerHTML = "<p class='text-slate-400 animate-pulse'>Pinging database cloud server...</p>";
-            get(ref(db, 'teachers')).then((snapshot) => {
-                list.innerHTML = "";
-                if (snapshot.exists()) {
-                    Object.values(snapshot.val()).forEach(t => {
-                        list.innerHTML += `<div class='bg-white border border-slate-100 p-4 rounded-2xl shadow-sm mb-2 flex justify-between items-center'><span><i class='fa-solid fa-user-tie text-blue-500 mr-2.5 text-sm'></i><span class='font-bold text-slate-800'>${t.name}</span></span><span class='text-[11px] font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md'>ID: ${t.username}</span></div>`;
-                    });
-                } else { list.innerHTML = "<p class='text-slate-400 text-center py-4'>No registered teachers found.</p>"; }
-            });
-        }
-
-        function loadTeacherData() {
-            const list = document.getElementById("studentAttendanceList");
-            list.innerHTML = "<p class='text-slate-400 animate-pulse'>Fetching student logs...</p>";
-            get(ref(db, 'students')).then((snapshot) => {
-                list.innerHTML = "";
-                if (snapshot.exists()) {
-                    Object.entries(snapshot.val()).forEach(([user, s]) => {
-                        list.innerHTML += `<div class='flex justify-between items-center bg-white border border-slate-100 p-4 rounded-2xl shadow-sm'><span class='font-bold text-slate-800'><i class='fa-solid fa-circle-user text-blue-500 mr-2.5 text-base'></i>${s.name}</span><input type='checkbox' class='att-check w-5 h-5 rounded-lg accent-emerald-500 border-slate-300' data-user='${user}' checked></div>`;
-                    });
-                } else { list.innerHTML = "<p class='text-slate-400 text-center py-4'>No students enrolled in this class.</p>"; }
-            });
-        }
-
-        window.submitAttendance = function() {
-            const checkboxes = document.querySelectorAll(".att-check");
-            if(checkboxes.length === 0) return;
-            let count = 0;
-            checkboxes.forEach(cb => {
-                const username = cb.getAttribute("data-user");
-                const isPresent = cb.checked;
-                get(ref(db, `students/${username}`)).then((snapshot) => {
-                    if (snapshot.exists()) {
-                        const s = snapshot.val();
-                        let updates = {};
-                        updates[`students/${username}/conducted`] = (s.conducted || 0) + 1;
-                        if (isPresent) updates[`students/${username}/present`] = (s.present || 0) + 1;
-                        update(ref(db), updates).then(() => { count++; if(count === checkboxes.length) { alert("All attendance ledgers synchronized to cloud successfully!"); loadTeacherData(); } });
-                    }
-                });
-            });
-        }
-
-        window.createStudent = function() {
-            const name = document.getElementById("newStudentName").value.trim();
-            const user = document.getElementById("newStudentUser").value.trim();
-            const pass = document.getElementById("newStudentPass").value.trim();
-            if (!name || !user || !pass) return;
-            set(ref(db, 'students/' + user), { name: name, username: user, password: pass, conducted: 0, present: 0 }).then(() => {
-                alert("Student account created and stored in cloud securely!");
-                document.getElementById("newStudentName").value = ""; document.getElementById("newStudentUser").value = ""; document.getElementById("newStudentPass").value = "";
-            });
-        }
-
-        function loadStudentDashboard(student) {
-            document.getElementById("studentProfileName").innerText = student.name;
-            document.getElementById("statsConducted").innerText = `${student.conducted || 0} Days`;
-            document.getElementById("statsPresent").innerText = `${student.present || 0} Days`;
-            let percentage = 0;
-            if (student.conducted > 0) percentage = Math.round((student.present / student.conducted) * 100);
-            document.getElementById("attendancePercentage").innerText = `${percentage}%`;
-            const circle = document.getElementById("circleProgress");
-            if(circle) {
-                const radius = circle.r.baseVal.value; const circumference = 2 * Math.PI * radius;
-                const offset = circumference - (percentage / 100) * circumference;
-                circle.style.strokeDasharray = `${circumference} ${circumference}`; circle.style.strokeDashoffset = offset;
-            }
-        }
-
-        window.logout = function() {
-            document.getElementById("usernameInput").value = ""; document.getElementById("passwordInput").value = "";
-            document.getElementById("loginScreen").classList.remove('hidden'); document.getElementById("adminDashboard").classList.add('hidden'); document.getElementById("teacherDashboard").classList.add('hidden'); document.getElementById("studentDashboard").classList.add('hidden');
-        }
-
-        const today = new Date();
-        document.getElementById("currentDate").innerText = today.toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
-    </script>
-</body>
-</html>
+                <!-- SCROLL DOWN OPTIONS (Mark Attendance & Create Student) -->
+                <div class="bg-slate-900/60 border border-slate-800 p-5 rounded-2xl space-y-4">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2 border-b border-slate-800 pb-2"><i class="fa-solid fa-layer-group text-blue-500"></i> Action Panel Options</h4>
+                    
+                    <!-- Option Card 1: Mark Attendance -->
+                    <div onclick="alert('Mark Attendance Screen Coming in next step!')" class="flex items-center gap-4 bg-slate-950/40 border border-slate-800 hover:border-emerald-500/50 p-4 rounded-xl cursor-pointer transition-all active:scale-[0.99]">
+                        <div class="w-12 h-14 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xl rounded-xl flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <h5 class="text-sm font-bold text-white">Mark Attendance</h5>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Take daily roll call for students</p>
