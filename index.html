@@ -52,3 +52,278 @@
       flex-direction: column;
       gap: 10px;
       background: rgba(255, 251, 245, 0.93);
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #EADBC8;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    .hero-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #261710;
+    }
+    .hero-badge-item i {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #FFF0DB;
+      color: #8B1E1E;
+      display: grid;
+      place-items: center;
+      font-size: 0.88rem;
+    }
+    @media (max-width: 900px) {
+      .hero-right-badges { display: none; }
+    }
+    @media (max-width: 768px) {
+      .hero-wide-banner {
+        min-height: auto;
+        background: #FFF7EC;
+        padding: 16px 0;
+      }
+      .hero-mobile-img {
+        display: block !important;
+        width: 100%;
+        height: 185px;
+        object-fit: cover;
+        object-position: right center;
+        border-radius: 12px;
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    <span><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • Free Shipping Above ₹999 • 100% Homemade & Preservative-Free</span>
+  </div>
+
+  <!-- Main Header -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="brand-logo">
+        <div class="logo-icon"><i class="fa-solid fa-jar"></i></div>
+        <div class="brand-text">
+          <h1>Priya Ruchulu</h1>
+          <span>Authentic Homemade Delicacies</span>
+        </div>
+      </a>
+
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search pickles, uggu, dry fruits..." onkeyup="filterProducts()" />
+        <button onclick="filterProducts()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="cart-btn" onclick="toggleCart()" aria-label="Open Cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-label">Cart</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Navigation Menu -->
+    <nav class="sub-nav" id="navLinks">
+      <div class="container sub-nav-flex">
+        <a href="#shop" onclick="selectTab('all', event)" class="active-tab">All Products</a>
+        <a href="#shop" onclick="selectTab('veg', event)">Veg Pickles (7)</a>
+        <a href="#shop" onclick="selectTab('nonveg', event)">Non-Veg Pickles (5)</a>
+        <a href="#shop" onclick="selectTab('uggu', event)">Childrens Uggu (2)</a>
+        <a href="#shop" onclick="selectTab('dryfruits', event)">Dry Fruits (7)</a>
+        <a href="#about">Our Story</a>
+        <a href="#contact-footer">Contact & FSSAI</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Full-Width Hero Banner -->
+  <section id="home" class="hero-wide-banner">
+    <div class="container">
+      <img src="founder-hero.png" alt="Priya Ruchulu Founders" class="hero-mobile-img" style="display:none;" />
+      <div class="hero-banner-layout">
+        <div class="hero-wide-inner">
+          <span class="badge" style="font-size:0.76rem; padding:5px 12px;"><i class="fa-solid fa-certificate"></i> FSSAI Certified • Reg: 20126132003285</span>
+          <h2>Inti Vanta Ruchulu, <br><span>Prematho Mee Intiki!</span></h2>
+          <p>Handcrafted Andhra Veg & Non-Veg Pickles, Children's Uggu & A-grade Dry Fruits—made fresh in small batches.</p>
+          <div class="hero-btns">
+            <a href="#shop" class="btn btn-primary">Shop Now <i class="fa-solid fa-chevron-right"></i></a>
+          </div>
+        </div>
+
+        <div class="hero-right-badges">
+          <div class="hero-badge-item"><i class="fa-solid fa-leaf"></i><span>No Preservatives</span></div>
+          <div class="hero-badge-item"><i class="fa-solid fa-mortar-pestle"></i><span>Traditional Spices</span></div>
+          <div class="hero-badge-item"><i class="fa-solid fa-jar"></i><span>Cold-Pressed Oil</span></div>
+          <div class="hero-badge-item"><i class="fa-solid fa-shield-heart"></i><span>Hygienic Packing</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Cards Strip -->
+  <section class="cat-cards-section">
+    <div class="container">
+      <div class="cat-cards-grid">
+        <div class="cat-box" onclick="selectTab('veg', event, true)">
+          <i class="fa-solid fa-pepper-hot"></i>
+          <h3>Veg Pickles</h3>
+          <span>7 Varieties</span>
+        </div>
+        <div class="cat-box" onclick="selectTab('nonveg', event, true)">
+          <i class="fa-solid fa-drumstick-bite"></i>
+          <h3>Non-Veg Pickles</h3>
+          <span>5 Varieties</span>
+        </div>
+        <div class="cat-box" onclick="selectTab('uggu', event, true)">
+          <i class="fa-solid fa-baby"></i>
+          <h3>Childrens Uggu</h3>
+          <span>2 Varieties</span>
+        </div>
+        <div class="cat-box" onclick="selectTab('dryfruits', event, true)">
+          <i class="fa-solid fa-seedling"></i>
+          <h3>Dry Fruits</h3>
+          <span>7 Varieties</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Storefront Catalog -->
+  <main id="shop" class="container main-catalog">
+    <div class="filter-bar">
+      <h2 id="catalogHeading">All Homemade Products</h2>
+      <div class="filter-pills">
+        <button class="pill active" data-cat="all" onclick="selectTab('all', event)">All (21)</button>
+        <button class="pill" data-cat="veg" onclick="selectTab('veg', event)">Veg Pickles</button>
+        <button class="pill" data-cat="nonveg" onclick="selectTab('nonveg', event)">Non-Veg Pickles</button>
+        <button class="pill" data-cat="uggu" onclick="selectTab('uggu', event)">Childrens Uggu</button>
+        <button class="pill" data-cat="dryfruits" onclick="selectTab('dryfruits', event)">Dry Fruits</button>
+      </div>
+    </div>
+
+    <div id="catalogContainer"></div>
+  </main>
+
+  <!-- About Section -->
+  <section id="about" class="about-section">
+    <div class="container about-grid">
+      <div class="about-img">
+        <img src="founder-hero.png" alt="Priya Ruchulu Family" onerror="this.src='https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=800&q=80'" />
+      </div>
+      <div class="about-text">
+        <span class="sub-tag">Our Kitchen Promise</span>
+        <h2>Made With Care, Packed With Tradition</h2>
+        <p>At <strong>Priya Ruchulu</strong>, every jar of pickle and pack of baby uggu is crafted with the exact same purity, cold-pressed oils, and hand-ground spices we trust for our own family and little one.</p>
+        <ul class="feature-list">
+          <li><i class="fa-solid fa-circle-check"></i> <strong>FSSAI Registered Food Business:</strong> Licensed under FSS Act, 2006 (Reg. No: <strong>20126132003285</strong>, Registered Entity: <strong>Guravaiah Vemula C/o Vemula Guravaiah</strong>).</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>100% Natural Ingredients:</strong> No artificial colors, flavors, or chemical preservatives.</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Fresh Batch Packing & Dispatch:</strong> Sealed hygienically in food-grade jars & pouches and dispatched within 24–48 hours.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact-footer" class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h3>Priya Ruchulu</h3>
+        <p>Authentic Homemade Andhra Veg Pickles, Non-Veg Pickles, Childrens Uggu & Premium Dry Fruits.</p>
+        <div style="margin-top:12px; padding:10px 12px; background:rgba(255,255,255,0.07); border-left:3px solid #D97706; border-radius:6px; font-size:0.83rem;">
+          <strong style="color:#FDE8CD; display:block;"><i class="fa-solid fa-certificate"></i> FSSAI Registered</strong>
+          <span>Reg. No: <strong>20126132003285</strong></span><br>
+          <span>FBO: Guravaiah Vemula C/o Vemula Guravaiah</span><br>
+          <span>Valid Upto: 16-11-2028</span>
+        </div>
+      </div>
+      <div>
+        <h4>Shop Categories</h4>
+        <ul>
+          <li><a href="#shop" onclick="selectTab('veg', event, true)">Veg Pickles</a></li>
+          <li><a href="#shop" onclick="selectTab('nonveg', event, true)">Non-Veg Pickles</a></li>
+          <li><a href="#shop" onclick="selectTab('uggu', event, true)">Childrens Uggu</a></li>
+          <li><a href="#shop" onclick="selectTab('dryfruits', event, true)">Dry Fruits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Policies & Legal</h4>
+        <ul>
+          <li><a href="#policy-privacy" onclick="openPolicy('privacy', event)">Privacy Policy</a></li>
+          <li><a href="#policy-terms" onclick="openPolicy('terms', event)">Terms & Conditions</a></li>
+          <li><a href="#policy-refund" onclick="openPolicy('refund', event)">Refund & Cancellation Policy</a></li>
+          <li><a href="#policy-shipping" onclick="openPolicy('shipping', event)">Shipping & Delivery Policy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <p><i class="fa-solid fa-building"></i> <strong>Registered Business:</strong> Guravaiah Vemula C/o Vemula Guravaiah</p>
+        <p><i class="fa-solid fa-phone"></i> +91 79937 45484</p>
+        <p><i class="fa-solid fa-envelope"></i> kranthikumar.vemula799@gmail.com</p>
+        <p><i class="fa-solid fa-location-dot"></i> 43-6-15, Block No-98, Ajith Singh Nagar, Vijayawada (Urban), NTR Dist., Andhra Pradesh - 520015</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Priya Ruchulu (FSSAI Reg. No: 20126132003285). All Rights Reserved. |
+        <a href="#policy-privacy" onclick="openPolicy('privacy', event)">Privacy</a> •
+        <a href="#policy-terms" onclick="openPolicy('terms', event)">Terms</a> •
+        <a href="#policy-refund" onclick="openPolicy('refund', event)">Refunds</a> •
+        <a href="#policy-shipping" onclick="openPolicy('shipping', event)">Shipping</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Product Quick-View & Policy Modal -->
+  <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
+    <div class="modal-card" id="modalContent"></div>
+  </div>
+
+  <!-- Slide-out Shopping Cart Drawer -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3><i class="fa-solid fa-cart-shopping"></i> Shopping Cart (<span id="drawerCount">0</span>)</h3>
+      <button onclick="toggleCart()" class="close-btn">&times;</button>
+    </div>
+    <div class="cart-body" id="cartItems">
+      <p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>
+    </div>
+    <div class="cart-footer">
+      <div class="bill-details">
+        <div class="bill-row"><span>Subtotal:</span><span id="cartSubtotal">₹0</span></div>
+        <div class="bill-row"><span>Shipping:</span><span id="cartShipping">Free</span></div>
+        <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
+      </div>
+      <div class="customer-fields">
+        <input type="text" id="custName" placeholder="Full Name *" required />
+        <input type="tel" id="custPhone" placeholder="Mobile Number *" required />
+        <textarea id="custAddress" rows="2" placeholder="Full Delivery Address with Pincode *" required></textarea>
+      </div>
+      <div style="display:grid; gap:8px;">
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="payWithRazorpay()">
+          <i class="fa-solid fa-credit-card"></i> Pay Online (UPI / Card / NetBanking)
+        </button>
+        <button class="btn btn-whatsapp-full" onclick="placeOrder()">
+          <i class="fa-brands fa-whatsapp"></i> Order via WhatsApp (COD / UPI)
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/917993745484?text=Hello%20Priya%20Ruchulu!%20I%20would%20like%20to%20place%20an%20order." target="_blank" class="whatsapp-float" aria-label="WhatsApp Chat">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
