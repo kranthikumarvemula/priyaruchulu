@@ -15,7 +15,7 @@ const PRODUCTS = [
     name: "Avakaya Mango Pickle",
     telugu: "ఆవకాయ మామిడి పచ్చడి",
     desc: "Classic spicy Andhra cut-mango pickle cured with Guntur red chilli, mustard powder & pure groundnut oil.",
-    image: "images/veg-mango.jpg",
+    image: "images/veg-mango.png",
     variants: [
       { weight: "250g", price: 140 },
       { weight: "500g", price: 260 },
@@ -28,7 +28,7 @@ const PRODUCTS = [
     name: "Sun-Dried Tomato Pickle",
     telugu: "టమాటా నిల్వ పచ్చడి",
     desc: "Tangy sun-dried country tomato pickle tempered with garlic cloves, curry leaves, and roasted spices.",
-    image: "images/veg-tomato.jpg",
+    image: "images/veg-tomato.png",
     variants: [
       { weight: "250g", price: 130 },
       { weight: "500g", price: 240 },
@@ -41,7 +41,7 @@ const PRODUCTS = [
     name: "Tamarind (Chintapandu) Pickle",
     telugu: "చింతపండు తొక్కు పచ్చడి",
     desc: "Traditional tangy tamarind thokku blended with roasted fenugreek, red chillies, and aromatic tadka.",
-    image: "images/veg-chintapandu.jpg",
+    image: "images/veg-chintapandu.png",
     variants: [
       { weight: "250g", price: 130 },
       { weight: "500g", price: 250 },
@@ -54,7 +54,7 @@ const PRODUCTS = [
     name: "Pandu Mirchi Pickle",
     telugu: "పండుమిర్చి పచ్చడి",
     desc: "Vibrant ripe red chilli pickle balanced with tamarind pulp, garlic, and village-style tempering.",
-    image: "images/veg-pandumirchi.jpg",
+    image: "images/veg-pandumirchi.png",
     variants: [
       { weight: "250g", price: 140 },
       { weight: "500g", price: 260 },
@@ -67,7 +67,7 @@ const PRODUCTS = [
     name: "Nimmakaya (Lemon) Pickle",
     telugu: "నిమ్మకాయ ఊరగాయ",
     desc: "Zesty, naturally cured juicy lemons infused with turmeric, rock salt, and fiery chilli masala.",
-    image: "images/veg-lemon.jpg",
+    image: "images/veg-lemon.png",
     variants: [
       { weight: "250g", price: 120 },
       { weight: "500g", price: 230 },
@@ -80,7 +80,7 @@ const PRODUCTS = [
     name: "Roasted Palli (Peanut) Pickle",
     telugu: "పల్లీ కారం పచ్చడి",
     desc: "Crunchy roasted groundnuts ground with tamarind, garlic, and spicy red chilli tadka.",
-    image: "images/veg-palli.jpg",
+    image: "images/veg-palli.png",
     variants: [
       { weight: "250g", price: 130 },
       { weight: "500g", price: 240 },
@@ -93,7 +93,7 @@ const PRODUCTS = [
     name: "Dosakaya Avakaya Pickle",
     telugu: "దోసకాయ ఆవకాయ",
     desc: "Crisp yellow cucumber pieces marinated in fresh mustard powder, red chilli, and pure groundnut oil.",
-    image: "images/veg-dosakaya.jpg",
+    image: "images/veg-dosakaya.png",
     variants: [
       { weight: "250g", price: 135 },
       { weight: "500g", price: 250 },
@@ -108,7 +108,7 @@ const PRODUCTS = [
     name: "Boneless Chicken Pickle",
     telugu: "కోడి మాంసం పచ్చడి (బోన్లెస్)",
     desc: "Juicy, tender boneless chicken cubes slow-cooked in homemade garam masala, ginger-garlic & pure oil.",
-    image: "images/nonveg-chicken.jpg",
+    image: "images/nonveg-chicken.png",
     variants: [
       { weight: "250g", price: 260 },
       { weight: "500g", price: 500 },
@@ -121,7 +121,7 @@ const PRODUCTS = [
     name: "Spicy Mutton Pickle",
     telugu: "మటన్ నిల్వ పచ్చడి",
     desc: "Succulent tender goat meat pieces marinated in rich Telugu spices, lemon juice, and aromatic masala.",
-    image: "images/nonveg-mutton.jpg",
+    image: "images/nonveg-mutton.png",
     variants: [
       { weight: "250g", price: 360 },
       { weight: "500g", price: 700 },
@@ -134,7 +134,7 @@ const PRODUCTS = [
     name: "Special Boti Pickle",
     telugu: "బోటి పచ్చడి",
     desc: "Thoroughly cleaned, slow-roasted traditional mutton boti infused with fiery coastal spices and garlic.",
-    image: "images/nonveg-boti.jpg",
+    image: "images/nonveg-boti.png",
     variants: [
       { weight: "250g", price: 300 },
       { weight: "500g", price: 580 },
@@ -147,7 +147,7 @@ const PRODUCTS = [
     name: "Bhimavaram Prawns Pickle",
     telugu: "రొయ్యల పచ్చడి",
     desc: "Fresh deveined coastal prawns roasted to perfection in traditional Andhra masala and pure groundnut oil.",
-    image: "images/nonveg-prawns.jpg",
+    image: "images/nonveg-prawns.png",
     variants: [
       { weight: "250g", price: 340 },
       { weight: "500g", price: 660 },
@@ -160,7 +160,7 @@ const PRODUCTS = [
     name: "Boneless Fish (Koramenu) Pickle",
     telugu: "చేపల పచ్చడి",
     desc: "Fresh river fish chunks fried golden and blended with tangy tamarind, garlic, and roasted spice masala.",
-    image: "images/nonveg-fish.jpg",
+    image: "images/nonveg-fish.png",
     variants: [
       { weight: "250g", price: 320 },
       { weight: "500g", price: 620 },
