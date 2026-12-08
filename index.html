@@ -14,32 +14,29 @@
 
   <!-- Top Announcement Bar -->
   <div class="top-bar">
-    <span><i class="fa-solid fa-jar"></i> 100% Homemade Traditional Andhra Flavors • Preservative-Free • Direct WhatsApp Ordering</span>
+    <span><i class="fa-solid fa-truck-fast"></i> Free Shipping on Orders Above ₹999 • 100% Homemade & Preservative-Free</span>
   </div>
 
-  <!-- Header & Navbar -->
+  <!-- Main Header -->
   <header class="navbar">
     <div class="container nav-container">
       <a href="#home" class="brand-logo">
-        <div class="logo-icon"><i class="fa-solid fa-bowl-food"></i></div>
+        <div class="logo-icon"><i class="fa-solid fa-jar"></i></div>
         <div class="brand-text">
           <h1>Priyamaina Ruchulu</h1>
-          <span>Homemade With Love</span>
+          <span>Authentic Homemade Delicacies</span>
         </div>
       </a>
 
-      <nav class="nav-links" id="navLinks">
-        <a href="#home">Home</a>
-        <a href="#veg-pickles">Veg Pickles</a>
-        <a href="#nonveg-pickles">Non-Veg Pickles</a>
-        <a href="#uggu">Childrens Uggu</a>
-        <a href="#dry-fruits">Dry Fruits</a>
-        <a href="#about">Our Story</a>
-      </nav>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search pickles, uggu, dry fruits..." onkeyup="filterProducts()" />
+        <button onclick="filterProducts()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+      </div>
 
       <div class="nav-actions">
-        <button class="cart-btn" onclick="toggleCart()" aria-label="View Order Bag">
-          <i class="fa-solid fa-bag-shopping"></i>
+        <button class="cart-btn" onclick="toggleCart()" aria-label="Open Cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="cart-label">Cart</span>
           <span class="cart-count" id="cartCount">0</span>
         </button>
         <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">
@@ -47,109 +44,105 @@
         </button>
       </div>
     </div>
+
+    <!-- Category Navigation Menu -->
+    <nav class="sub-nav" id="navLinks">
+      <div class="container sub-nav-flex">
+        <a href="#shop" onclick="selectTab('all', event)" class="active-tab">All Products</a>
+        <a href="#shop" onclick="selectTab('veg', event)">Veg Pickles (7)</a>
+        <a href="#shop" onclick="selectTab('nonveg', event)">Non-Veg Pickles (5)</a>
+        <a href="#shop" onclick="selectTab('uggu', event)">Childrens Uggu (2)</a>
+        <a href="#shop" onclick="selectTab('dryfruits', event)">Dry Fruits (7)</a>
+        <a href="#about">Our Story</a>
+      </div>
+    </nav>
   </header>
 
-  <!-- Hero Section -->
+  <!-- Hero Banner -->
   <section id="home" class="hero">
     <div class="container hero-grid">
       <div class="hero-content">
-        <span class="badge">Authentic Telugu Kitchen</span>
+        <span class="badge">Traditional Telugu Kitchen</span>
         <h2>Inti Vanta Ruchulu, <br><span>Prematho Mee Intiki!</span></h2>
-        <p>Handcrafted traditional Veg & Non-Veg Pickles, nutritious homemade Children's Uggu, and handpicked premium Dry Fruits—made fresh in small batches just like home.</p>
+        <p>Handcrafted Andhra Veg & Non-Veg Pickles, nutritious homemade Children's Uggu, and handpicked A-grade Dry Fruits—prepared fresh in small batches.</p>
         <div class="hero-btns">
-          <a href="#veg-pickles" class="btn btn-primary">Explore Menu <i class="fa-solid fa-arrow-right"></i></a>
-          <a href="https://wa.me/917993745484?text=Hello%20Priyamaina%20Ruchulu!%20I%20would%20like%20to%20know%20more%20about%20your%20products." target="_blank" class="btn btn-outline">
-            <i class="fa-brands fa-whatsapp"></i> Order on WhatsApp
-          </a>
+          <a href="#shop" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="#veg-section" class="btn btn-outline">Explore Menu</a>
         </div>
         <div class="trust-badges">
           <div><i class="fa-solid fa-leaf"></i> Zero Preservatives</div>
-          <div><i class="fa-solid fa-mortar-pestle"></i> Traditional Recipes</div>
-          <div><i class="fa-solid fa-truck-fast"></i> Pan-India Delivery</div>
+          <div><i class="fa-solid fa-mortar-pestle"></i> Traditional Spices</div>
+          <div><i class="fa-solid fa-shield-heart"></i> Hygienic Packing</div>
         </div>
       </div>
       <div class="hero-image-card">
         <img src="images/founder-hero.png" alt="Priyamaina Ruchulu Founders" onerror="this.src='https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80'" />
-        <div class="floating-tag">
-          <i class="fa-solid fa-heart"></i>
-          <div>
-            <strong>Family Crafted</strong>
-            <small>Pure & Hygienic Preparation</small>
-          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category Cards Strip (Like Ammu Abhiruchulu) -->
+  <section class="cat-cards-section">
+    <div class="container">
+      <div class="cat-cards-grid">
+        <div class="cat-box" onclick="selectTab('veg', event, true)">
+          <i class="fa-solid fa-pepper-hot"></i>
+          <h3>Veg Pickles</h3>
+          <span>7 Varieties</span>
+        </div>
+        <div class="cat-box" onclick="selectTab('nonveg', event, true)">
+          <i class="fa-solid fa-drumstick-bite"></i>
+          <h3>Non-Veg Pickles</h3>
+          <span>5 Varieties</span>
+        </div>
+        <div class="cat-box" onclick="selectTab('uggu', event, true)">
+          <i class="fa-solid fa-baby"></i>
+          <h3>Childrens Uggu</h3>
+          <span>2 Varieties</span>
+        </div>
+        <div class="cat-box" onclick="selectTab('dryfruits', event, true)">
+          <i class="fa-solid fa-seedling"></i>
+          <h3>Dry Fruits</h3>
+          <span>7 Varieties</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Category Quick Filter Bar -->
-  <section class="category-strip">
-    <div class="container strip-flex">
-      <a href="#veg-pickles" class="cat-pill"><i class="fa-solid fa-pepper-hot"></i> Veg Pickles</a>
-      <a href="#nonveg-pickles" class="cat-pill"><i class="fa-solid fa-drumstick-bite"></i> Non-Veg Pickles</a>
-      <a href="#uggu" class="cat-pill"><i class="fa-solid fa-baby"></i> Childrens Uggu</a>
-      <a href="#dry-fruits" class="cat-pill"><i class="fa-solid fa-seedling"></i> Premium Dry Fruits</a>
+  <!-- Storefront Catalog -->
+  <main id="shop" class="container main-catalog">
+
+    <!-- Filter Pills -->
+    <div class="filter-bar">
+      <h2 id="catalogHeading">All Homemade Products</h2>
+      <div class="filter-pills">
+        <button class="pill active" data-cat="all" onclick="selectTab('all', event)">All (21)</button>
+        <button class="pill" data-cat="veg" onclick="selectTab('veg', event)">Veg Pickles</button>
+        <button class="pill" data-cat="nonveg" onclick="selectTab('nonveg', event)">Non-Veg Pickles</button>
+        <button class="pill" data-cat="uggu" onclick="selectTab('uggu', event)">Childrens Uggu</button>
+        <button class="pill" data-cat="dryfruits" onclick="selectTab('dryfruits', event)">Dry Fruits</button>
+      </div>
     </div>
-  </section>
 
-  <!-- Main Catalog Sections -->
-  <main class="container main-catalog">
-
-    <!-- 1. Veg Pickles -->
-    <section id="veg-pickles" class="catalog-section">
-      <div class="section-header">
-        <span class="sub-tag">Sun-Cured & Cold-Pressed Groundnut Oil</span>
-        <h2>Traditional Veg Pickles</h2>
-        <p>Authentic Andhra pachallu prepared with hand-ground spices and farm-fresh produce.</p>
-      </div>
-      <div class="product-grid" id="vegGrid"></div>
-    </section>
-
-    <!-- 2. Non-Veg Pickles -->
-    <section id="nonveg-pickles" class="catalog-section">
-      <div class="section-header">
-        <span class="sub-tag">Spicy, Rich & Freshly Prepared</span>
-        <h2>Signature Non-Veg Pickles</h2>
-        <p>Tender, hygienic, and packed with bold coastal & Rayalaseema masala flavors.</p>
-      </div>
-      <div class="product-grid" id="nonvegGrid"></div>
-    </section>
-
-    <!-- 3. Childrens Uggu -->
-    <section id="uggu" class="catalog-section">
-      <div class="section-header">
-        <span class="sub-tag">100% Natural Baby & Kids Nutrition</span>
-        <h2>Childrens Homemade Uggu</h2>
-        <p>Sprouted, sun-dried, slow-roasted grains & pulses ground hygienically for healthy growth.</p>
-      </div>
-      <div class="product-grid" id="ugguGrid"></div>
-    </section>
-
-    <!-- 4. Dry Fruits -->
-    <section id="dry-fruits" class="catalog-section">
-      <div class="section-header">
-        <span class="sub-tag">Farm-Fresh & Crunchy Selection</span>
-        <h2>Premium Dry Fruits & Nuts</h2>
-        <p>Hand-sorted A-grade dry fruits packed fresh to lock in natural crunch and nutrition.</p>
-      </div>
-      <div class="product-grid" id="dryfruitsGrid"></div>
-    </section>
+    <!-- Unified / Sectioned Product Grid -->
+    <div id="catalogContainer"></div>
 
   </main>
 
-  <!-- About / Founders Story Section -->
+  <!-- About Section -->
   <section id="about" class="about-section">
     <div class="container about-grid">
       <div class="about-img">
         <img src="images/founder-hero.png" alt="Priyamaina Ruchulu Family" onerror="this.src='https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=800&q=80'" />
       </div>
       <div class="about-text">
-        <span class="sub-tag">Our Promise</span>
-        <h2>Why Choose Priyamaina Ruchulu?</h2>
-        <p>At <strong>Priyamaina Ruchulu</strong>, every jar of pickle and every pack of baby uggu is prepared with the same care and hygiene we insist on for our own little one and family.</p>
+        <span class="sub-tag">Our Kitchen Promise</span>
+        <h2>Made With Care, Packed With Tradition</h2>
+        <p>At <strong>Priyamaina Ruchulu</strong>, every jar of pickle and pack of baby uggu is crafted with the exact same purity, cold-pressed oils, and hand-ground spices we trust for our own family and little one.</p>
         <ul class="feature-list">
-          <li><i class="fa-solid fa-circle-check"></i> <strong>No Artificial Colors or Preservatives:</strong> Pure cold-pressed oils, rock salt, and sun-dried spices.</li>
-          <li><i class="fa-solid fa-circle-check"></i> <strong>Fresh Batch Preparation:</strong> Packed fresh upon order so you get peak aroma and taste.</li>
-          <li><i class="fa-solid fa-circle-check"></i> <strong>Simple WhatsApp Ordering:</strong> Add items to your order list and send directly to our WhatsApp—no payment gateway hassle!</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>100% Natural Ingredients:</strong> No artificial colors, flavors, or chemical preservatives.</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Fresh Batch Packing:</strong> Sealed hygienically in food-grade jars & pouches.</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Easy Cart & Direct Order:</strong> Add items to your cart, review your bill, and place your order directly on WhatsApp without any payment gateway hassle.</li>
         </ul>
       </div>
     </div>
@@ -160,20 +153,20 @@
     <div class="container footer-grid">
       <div>
         <h3>Priyamaina Ruchulu</h3>
-        <p>Authentic Homemade Veg Pickles, Non-Veg Pickles, Childrens Uggu & Premium Dry Fruits.</p>
+        <p>Authentic Homemade Andhra Veg Pickles, Non-Veg Pickles, Childrens Uggu & Premium Dry Fruits.</p>
       </div>
       <div>
-        <h4>Quick Links</h4>
+        <h4>Shop Categories</h4>
         <ul>
-          <li><a href="#veg-pickles">Veg Pickles</a></li>
-          <li><a href="#nonveg-pickles">Non-Veg Pickles</a></li>
-          <li><a href="#uggu">Childrens Uggu</a></li>
-          <li><a href="#dry-fruits">Dry Fruits</a></li>
+          <li><a href="#shop" onclick="selectTab('veg', event, true)">Veg Pickles</a></li>
+          <li><a href="#shop" onclick="selectTab('nonveg', event, true)">Non-Veg Pickles</a></li>
+          <li><a href="#shop" onclick="selectTab('uggu', event, true)">Childrens Uggu</a></li>
+          <li><a href="#shop" onclick="selectTab('dryfruits', event, true)">Dry Fruits</a></li>
         </ul>
       </div>
       <div>
-        <h4>Direct Order & Support</h4>
-        <p><i class="fa-brands fa-whatsapp"></i> WhatsApp: +91 79937 45484</p>
+        <h4>Customer Care</h4>
+        <p><i class="fa-brands fa-whatsapp"></i> +91 79937 45484</p>
         <p><i class="fa-solid fa-location-dot"></i> Vijayawada, Andhra Pradesh</p>
       </div>
     </div>
@@ -182,34 +175,41 @@
     </div>
   </footer>
 
-  <!-- Slide-out Order List Drawer (No Payment Gateway - Direct WhatsApp Checkout) -->
+  <!-- Product Quick-View Modal -->
+  <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
+    <div class="modal-card" id="modalContent"></div>
+  </div>
+
+  <!-- Slide-out Shopping Cart Drawer (No Payment Gateway) -->
   <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="cart-header">
-      <h3><i class="fa-solid fa-bag-shopping"></i> Your Order List</h3>
+      <h3><i class="fa-solid fa-cart-shopping"></i> Shopping Cart (<span id="drawerCount">0</span>)</h3>
       <button onclick="toggleCart()" class="close-btn">&times;</button>
     </div>
     <div class="cart-body" id="cartItems">
-      <p class="empty-msg">Your order list is empty. Add your favorite items!</p>
+      <p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>
     </div>
     <div class="cart-footer">
-      <div class="total-row">
-        <span>Estimated Total:</span>
-        <strong id="cartTotal">₹0</strong>
+      <div class="bill-details">
+        <div class="bill-row"><span>Subtotal:</span><span id="cartSubtotal">₹0</span></div>
+        <div class="bill-row"><span>Shipping:</span><span id="cartShipping">Free</span></div>
+        <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
       </div>
       <div class="customer-fields">
-        <input type="text" id="custName" placeholder="Your Name *" required />
-        <input type="text" id="custAddress" placeholder="Delivery City / Address *" required />
+        <input type="text" id="custName" placeholder="Full Name *" required />
+        <input type="tel" id="custPhone" placeholder="Mobile Number *" required />
+        <textarea id="custAddress" rows="2" placeholder="Full Delivery Address with Pincode *" required></textarea>
       </div>
-      <button class="btn btn-whatsapp-full" onclick="sendWhatsAppOrder()">
-        <i class="fa-brands fa-whatsapp"></i> Send Order via WhatsApp
+      <button class="btn btn-whatsapp-full" onclick="placeOrder()">
+        <i class="fa-brands fa-whatsapp"></i> Confirm Order on WhatsApp
       </button>
-      <small class="no-pg-note">* No online payment gateway required. Confirm availability & pay via UPI/COD on WhatsApp.</small>
+      <small class="no-pg-note">* Payment gateway disabled for now. Confirm order via WhatsApp & pay via UPI / Cash on Delivery.</small>
     </div>
   </aside>
 
   <!-- Floating WhatsApp Button -->
-  <a href="https://wa.me/917993745484?text=Hello%20Priyamaina%20Ruchulu!%20I%20want%20to%20place%20an%20order." target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+  <a href="https://wa.me/917993745484?text=Hello%20Priyamaina%20Ruchulu!%20I%20would%20like%20to%20place%20an%20order." target="_blank" class="whatsapp-float" aria-label="WhatsApp Chat">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
