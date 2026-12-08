@@ -23,7 +23,7 @@
       <a href="#home" class="brand-logo">
         <div class="logo-icon"><i class="fa-solid fa-jar"></i></div>
         <div class="brand-text">
-          <h1>Priyamaina Ruchulu</h1>
+          <h1>Priya Ruchulu</h1>
           <span>Authentic Homemade Delicacies</span>
         </div>
       </a>
@@ -54,6 +54,7 @@
         <a href="#shop" onclick="selectTab('uggu', event)">Childrens Uggu (2)</a>
         <a href="#shop" onclick="selectTab('dryfruits', event)">Dry Fruits (7)</a>
         <a href="#about">Our Story</a>
+        <a href="#contact-footer">Contact Us</a>
       </div>
     </nav>
   </header>
@@ -67,7 +68,7 @@
         <p>Handcrafted Andhra Veg & Non-Veg Pickles, nutritious homemade Children's Uggu, and handpicked A-grade Dry Fruits—prepared fresh in small batches.</p>
         <div class="hero-btns">
           <a href="#shop" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-          <a href="#veg-section" class="btn btn-outline">Explore Menu</a>
+          <a href="#contact-footer" class="btn btn-outline">Contact & Support</a>
         </div>
         <div class="trust-badges">
           <div><i class="fa-solid fa-leaf"></i> Zero Preservatives</div>
@@ -76,12 +77,12 @@
         </div>
       </div>
       <div class="hero-image-card">
-        <img src="images/founder-hero.png" alt="Priyamaina Ruchulu Founders" onerror="this.src='https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80'" />
+        <img src="images/founder-hero.png" alt="Priya Ruchulu Founders" onerror="this.src='https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=80'" />
       </div>
     </div>
   </section>
 
-  <!-- Category Cards Strip (Like Ammu Abhiruchulu) -->
+  <!-- Category Cards Strip -->
   <section class="cat-cards-section">
     <div class="container">
       <div class="cat-cards-grid">
@@ -111,8 +112,6 @@
 
   <!-- Storefront Catalog -->
   <main id="shop" class="container main-catalog">
-
-    <!-- Filter Pills -->
     <div class="filter-bar">
       <h2 id="catalogHeading">All Homemade Products</h2>
       <div class="filter-pills">
@@ -124,36 +123,35 @@
       </div>
     </div>
 
-    <!-- Unified / Sectioned Product Grid -->
     <div id="catalogContainer"></div>
-
   </main>
 
   <!-- About Section -->
   <section id="about" class="about-section">
     <div class="container about-grid">
       <div class="about-img">
-        <img src="images/founder-hero.png" alt="Priyamaina Ruchulu Family" onerror="this.src='https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=800&q=80'" />
+        <img src="images/founder-hero.png" alt="Priya Ruchulu Family" onerror="this.src='https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&w=800&q=80'" />
       </div>
       <div class="about-text">
         <span class="sub-tag">Our Kitchen Promise</span>
         <h2>Made With Care, Packed With Tradition</h2>
-        <p>At <strong>Priyamaina Ruchulu</strong>, every jar of pickle and pack of baby uggu is crafted with the exact same purity, cold-pressed oils, and hand-ground spices we trust for our own family and little one.</p>
+        <p>At <strong>Priya Ruchulu</strong>, every jar of pickle and pack of baby uggu is crafted with the exact same purity, cold-pressed oils, and hand-ground spices we trust for our own family and little one.</p>
         <ul class="feature-list">
           <li><i class="fa-solid fa-circle-check"></i> <strong>100% Natural Ingredients:</strong> No artificial colors, flavors, or chemical preservatives.</li>
           <li><i class="fa-solid fa-circle-check"></i> <strong>Fresh Batch Packing:</strong> Sealed hygienically in food-grade jars & pouches.</li>
-          <li><i class="fa-solid fa-circle-check"></i> <strong>Easy Cart & Direct Order:</strong> Add items to your cart, review your bill, and place your order directly on WhatsApp without any payment gateway hassle.</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Pan-India Dispatch:</strong> Dispatched within 24–48 hours of order confirmation with tracking details.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer class="footer">
+  <!-- Footer with Mandatory Razorpay Policy Links & Business Contact Details -->
+  <footer id="contact-footer" class="footer">
     <div class="container footer-grid">
       <div>
-        <h3>Priyamaina Ruchulu</h3>
+        <h3>Priya Ruchulu</h3>
         <p>Authentic Homemade Andhra Veg Pickles, Non-Veg Pickles, Childrens Uggu & Premium Dry Fruits.</p>
+        <p style="margin-top:10px; font-size:0.85rem; color:#FDE8CD;">FSSAI & GST Compliant Homemade Food Kitchen</p>
       </div>
       <div>
         <h4>Shop Categories</h4>
@@ -165,22 +163,38 @@
         </ul>
       </div>
       <div>
-        <h4>Customer Care</h4>
-        <p><i class="fa-brands fa-whatsapp"></i> +91 79937 45484</p>
-        <p><i class="fa-solid fa-location-dot"></i> Vijayawada, Andhra Pradesh</p>
+        <h4>Policies & Legal</h4>
+        <ul>
+          <li><a href="#policy-privacy" onclick="openPolicy('privacy', event)">Privacy Policy</a></li>
+          <li><a href="#policy-terms" onclick="openPolicy('terms', event)">Terms & Conditions</a></li>
+          <li><a href="#policy-refund" onclick="openPolicy('refund', event)">Refund & Cancellation Policy</a></li>
+          <li><a href="#policy-shipping" onclick="openPolicy('shipping', event)">Shipping & Delivery Policy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact Us</h4>
+        <p><i class="fa-solid fa-user"></i> <strong>Proprietor:</strong> Vemula Kranthi Kumar</p>
+        <p><i class="fa-solid fa-phone"></i> +91 79937 45484</p>
+        <p><i class="fa-solid fa-envelope"></i> kranthikumar.vemula799@gmail.com</p>
+        <p><i class="fa-solid fa-location-dot"></i> VMR Building, Ajith Singh Nagar, Vijayawada, Andhra Pradesh - 520015</p>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2026 Priyamaina Ruchulu. All Rights Reserved.</p>
+      <p>&copy; 2026 Priyamaina Ruchulu. All Rights Reserved. |
+        <a href="#policy-privacy" onclick="openPolicy('privacy', event)">Privacy</a> •
+        <a href="#policy-terms" onclick="openPolicy('terms', event)">Terms</a> •
+        <a href="#policy-refund" onclick="openPolicy('refund', event)">Refunds</a> •
+        <a href="#policy-shipping" onclick="openPolicy('shipping', event)">Shipping</a>
+      </p>
     </div>
   </footer>
 
-  <!-- Product Quick-View Modal -->
+  <!-- Product Quick-View & Policy Modal -->
   <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
     <div class="modal-card" id="modalContent"></div>
   </div>
 
-  <!-- Slide-out Shopping Cart Drawer (No Payment Gateway) -->
+  <!-- Slide-out Shopping Cart Drawer -->
   <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="cart-header">
@@ -201,10 +215,14 @@
         <input type="tel" id="custPhone" placeholder="Mobile Number *" required />
         <textarea id="custAddress" rows="2" placeholder="Full Delivery Address with Pincode *" required></textarea>
       </div>
-      <button class="btn btn-whatsapp-full" onclick="placeOrder()">
-        <i class="fa-brands fa-whatsapp"></i> Confirm Order on WhatsApp
-      </button>
-      <small class="no-pg-note">* Payment gateway disabled for now. Confirm order via WhatsApp & pay via UPI / Cash on Delivery.</small>
+      <div style="display:grid; gap:8px;">
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="payWithRazorpay()">
+          <i class="fa-solid fa-credit-card"></i> Pay Online (UPI / Card / NetBanking)
+        </button>
+        <button class="btn btn-whatsapp-full" onclick="placeOrder()">
+          <i class="fa-brands fa-whatsapp"></i> Order via WhatsApp (COD / UPI)
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -213,6 +231,7 @@
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
