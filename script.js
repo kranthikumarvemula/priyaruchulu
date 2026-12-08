@@ -255,4 +255,324 @@ const PRODUCTS = [
     name: "Golden Kishmish (Seedless Raisins)",
     telugu: "ఎండు ద్రాక్ష (కిస్మిస్)",
     desc: "Plump, sun-dried golden seedless raisins packed with natural iron and antioxidants.",
-    image: "
+    image: "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=700&q=80",
+    variants: [
+      { weight: "250g", price: 120 },
+      { weight: "500g", price: 230 },
+      { weight: "1kg", price: 450 }
+    ]
+  },
+  {
+    id: "df-anjeer",
+    category: "dryfruits",
+    name: "Premium Dried Anjeer (Figs)",
+    telugu: "అంజీర్",
+    desc: "Soft, fiber-rich sun-dried figs ideal for digestion, bone strength, and natural energy.",
+    image: "https://images.unsplash.com/photo-1601379327928-bedfaf9da2d0?auto=format&fit=crop&w=700&q=80",
+    variants: [
+      { weight: "250g", price: 340 },
+      { weight: "500g", price: 660 },
+      { weight: "1kg", price: 1300 }
+    ]
+  },
+  {
+    id: "df-dates",
+    category: "dryfruits",
+    name: "Soft Kimia Khajoor (Dates)",
+    telugu: "ఖర్జూరం",
+    desc: "Melt-in-mouth, naturally sweet premium dates packed with instant energy and essential minerals.",
+    image: "https://images.unsplash.com/photo-1593152167544-085d3b9c4938?auto=format&fit=crop&w=700&q=80",
+    variants: [
+      { weight: "250g", price: 150 },
+      { weight: "500g", price: 290 },
+      { weight: "1kg", price: 560 }
+    ]
+  }
+];
+
+let activeCategory = "all";
+let cart = [];
+
+function createProductCard(product) {
+  const isNonVeg = product.category === "nonveg";
+  const badgeHTML = isNonVeg
+    ? '<span class="diet-badge diet-nonveg"><i class="fa-solid fa-circle"></i> Non-Veg</span>'
+    : '<span class="diet-badge diet-veg"><i class="fa-solid fa-circle"></i> Pure Veg</span>';
+
+  const optionsHTML = product.variants
+    .map((v, idx) => `<option value="${idx}">${v.weight} — ₹${v.price}</option>`)
+    .join("");
+
+  return `
+    <div class="product-card">
+      <div class="product-img-wrap" onclick="openModal('${product.id}')">
+        ${badgeHTML}
+        <img src="${product.image}" alt="${product.name}" loading="lazy" />
+        <span class="quick-view-tag"><i class="fa-regular fa-eye"></i> Quick View</span>
+      </div>
+      <div class="product-body">
+        <h3 class="product-title" onclick="openModal('${product.id}')">${product.name}</h3>
+        <div class="product-telugu">${product.telugu}</div>
+        <p class="product-desc">${product.desc}</p>
+        <div class="price-display" id="price-${product.id}">₹${product.variants[0].price}</div>
+        <select class="weight-select" id="select-${product.id}" onchange="updateCardPrice('${product.id}')">
+          ${optionsHTML}
+        </select>
+        <div class="card-actions">
+          <button class="btn-add" onclick="addToCart('${product.id}')">
+            <i class="fa-solid fa-cart-plus"></i> Add to Cart
+          </button>
+          <button class="btn-buy-now" onclick="buyNow('${product.id}')">
+            Buy Now
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCatalog() {
+  const container = document.getElementById("catalogContainer");
+  const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+  container.innerHTML = "";
+
+  const categoriesToShow = activeCategory === "all"
+    ? ["veg", "nonveg", "uggu", "dryfruits"]
+    : [activeCategory];
+
+  let totalRendered = 0;
+
+  categoriesToShow.forEach((catKey) => {
+    const items = PRODUCTS.filter((p) => {
+      const matchCat = p.category === catKey;
+      const matchSearch = !query ||
+        p.name.toLowerCase().includes(query) ||
+        p.telugu.includes(query) ||
+        p.desc.toLowerCase().includes(query);
+      return matchCat && matchSearch;
+    });
+
+    if (items.length === 0) return;
+    totalRendered += items.length;
+
+    const meta = CATEGORY_META[catKey];
+    const block = document.createElement("div");
+    block.className = "category-block";
+    block.innerHTML = `
+      <div class="category-title-row">
+        <div>
+          <h3>${meta.title}</h3>
+          <span>${meta.subtitle}</span>
+        </div>
+        <span>${items.length} Items</span>
+      </div>
+      <div class="product-grid">
+        ${items.map(createProductCard).join("")}
+      </div>
+    `;
+    container.appendChild(block);
+  });
+
+  if (totalRendered === 0) {
+    container.innerHTML = `<p style="text-align:center; padding:40px; color:#6B5B53;">No items found matching "${query}".</p>`;
+  }
+}
+
+function selectTab(cat, event, scrollToShop = false) {
+  if (event) event.preventDefault();
+  activeCategory = cat;
+
+  document.querySelectorAll(".pill").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.cat === cat);
+  });
+
+  const heading = document.getElementById("catalogHeading");
+  heading.textContent = cat === "all" ? "All Homemade Products" : CATEGORY_META[cat].title;
+
+  renderCatalog();
+  if (scrollToShop) {
+    document.getElementById("shop").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function filterProducts() {
+  renderCatalog();
+}
+
+function updateCardPrice(productId) {
+  const product = PRODUCTS.find((p) => p.id === productId);
+  const idx = parseInt(document.getElementById(`select-${productId}`).value, 10);
+  document.getElementById(`price-${productId}`).textContent = `₹${product.variants[idx].price}`;
+}
+
+function openModal(productId) {
+  const product = PRODUCTS.find((p) => p.id === productId);
+  const optionsHTML = product.variants
+    .map((v, idx) => `<option value="${idx}">${v.weight} — ₹${v.price}</option>`)
+    .join("");
+
+  const modal = document.getElementById("productModal");
+  document.getElementById("modalContent").innerHTML = `
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <img src="${product.image}" alt="${product.name}" />
+    <div class="modal-info">
+      <span class="sub-tag">${CATEGORY_META[product.category].title}</span>
+      <h2 style="margin:6px 0;">${product.name}</h2>
+      <div class="product-telugu">${product.telugu}</div>
+      <p style="font-size:0.9rem; color:#6B5B53; margin-bottom:14px;">${product.desc}</p>
+      <label style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">Select Pack Size:</label>
+      <select class="weight-select" id="modal-select-${product.id}">
+        ${optionsHTML}
+      </select>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addFromModal('${product.id}')">
+        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+      </button>
+    </div>
+  `;
+  modal.classList.add("open");
+}
+
+function closeModal(event) {
+  if (!event || event.target.id === "productModal") {
+    document.getElementById("productModal").classList.remove("open");
+  }
+}
+
+function addFromModal(productId) {
+  const selectEl = document.getElementById(`modal-select-${productId}`);
+  addToCart(productId, parseInt(selectEl.value, 10));
+  closeModal();
+}
+
+function addToCart(productId, overrideIdx = null) {
+  const product = PRODUCTS.find((p) => p.id === productId);
+  const selectEl = document.getElementById(`select-${productId}`);
+  const variantIdx = overrideIdx !== null ? overrideIdx : parseInt(selectEl.value, 10);
+  const variant = product.variants[variantIdx];
+  const itemKey = `${product.id}-${variant.weight}`;
+
+  const existing = cart.find((item) => item.key === itemKey);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({
+      key: itemKey,
+      name: product.name,
+      weight: variant.weight,
+      price: variant.price,
+      qty: 1
+    });
+  }
+  updateCartUI();
+  toggleCart(true);
+}
+
+function buyNow(productId) {
+  addToCart(productId);
+}
+
+function changeQty(index, delta) {
+  cart[index].qty += delta;
+  if (cart[index].qty <= 0) {
+    cart.splice(index, 1);
+  }
+  updateCartUI();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const shipping = subtotal === 0 || subtotal >= 999 ? 0 : 60;
+  const grandTotal = subtotal + shipping;
+
+  document.getElementById("cartCount").textContent = totalQty;
+  document.getElementById("drawerCount").textContent = totalQty;
+  document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;
+  document.getElementById("cartShipping").textContent = shipping === 0 ? "Free" : `₹${shipping}`;
+  document.getElementById("cartTotal").textContent = `₹${grandTotal}`;
+
+  const itemsEl = document.getElementById("cartItems");
+  if (cart.length === 0) {
+    itemsEl.innerHTML = '<p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>';
+    return;
+  }
+
+  itemsEl.innerHTML = cart
+    .map(
+      (item, idx) => `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <strong>${item.name}</strong>
+          <small>${item.weight} • ₹${item.price} × ${item.qty} = <b>₹${item.price * item.qty}</b></small>
+        </div>
+        <div class="qty-controls">
+          <button onclick="changeQty(${idx}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${idx}, 1)">+</button>
+          <button class="remove-item" onclick="removeItem(${idx})" title="Remove"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function toggleCart(forceOpen = null) {
+  const drawer = document.getElementById("cartDrawer");
+  const overlay = document.getElementById("cartOverlay");
+  if (forceOpen === true) {
+    drawer.classList.add("open");
+    overlay.classList.add("open");
+  } else {
+    drawer.classList.toggle("open");
+    overlay.classList.toggle("open");
+  }
+}
+
+function toggleMenu() {
+  document.getElementById("navLinks").classList.toggle("active");
+}
+
+function placeOrder() {
+  if (cart.length === 0) {
+    alert("Your cart is empty! Please add items before placing an order.");
+    return;
+  }
+  const name = document.getElementById("custName").value.trim();
+  const phone = document.getElementById("custPhone").value.trim();
+  const address = document.getElementById("custAddress").value.trim();
+
+  if (!name || !phone || !address) {
+    alert("Please fill in your Name, Mobile Number, and Delivery Address.");
+    return;
+  }
+
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const shipping = subtotal >= 999 ? 0 : 60;
+  const grandTotal = subtotal + shipping;
+
+  const itemLines = cart
+    .map((item, i) => `${i + 1}. ${item.name} (${item.weight}) x ${item.qty} = ₹${item.price * item.qty}`)
+    .join("\n");
+
+  const orderText =
+    `Namaste *Priyamaina Ruchulu*! 🙏\n` +
+    `I would like to place an order:\n\n` +
+    `*Customer:* ${name}\n` +
+    `*Phone:* ${phone}\n` +
+    `*Address:* ${address}\n\n` +
+    `*Items Ordered:*\n${itemLines}\n\n` +
+    `*Subtotal:* ₹${subtotal}\n` +
+    `*Shipping:* ${shipping === 0 ? "Free" : "₹" + shipping}\n` +
+    `*Total Amount:* ₹${grandTotal}\n\n` +
+    `Please confirm my order!`;
+
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`, "_blank");
+}
+
+document.addEventListener("DOMContentLoaded", renderCatalog);
