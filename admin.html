@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Priya Ruchulu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root { --primary: #8B1E1E; --accent: #D97706; --bg: #FFFBF5; --border: #EADBC8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: #261710; }
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+    .login-box {
+      background: #fff; padding: 32px; border-radius: 16px; border: 1px solid var(--border);
+      max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    .login-box h2 { color: var(--primary); margin-bottom: 8px; }
+    .login-box input {
+      width: 100%; padding: 12px; margin: 14px 0; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 1rem;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 12px 20px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 7px; }
+    .btn-green { background: #15803D; }
+    .btn-red { background: #B91C1C; }
+    header {
+      background: var(--primary); color: #fff; padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .container { max-width: 1150px; margin: 24px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab-btn {
+      background: #fff; border: 1.5px solid var(--border); padding: 10px 18px;
+      border-radius: 50px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #FFF3E2; color: var(--primary); }
+    .price-inputs { display: flex; gap: 6px; }
+    .price-inputs input { width: 72px; padding: 6px; }
+    .status-badge {
+      padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;
+    }
+    .status-new { background: #FEF3C7; color: #B45309; }
+    .status-done { background: #DCFCE7; color: #15803D; }
+    .hidden { display: none; }
+    @media (max-width: 720px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      th { display: none; }
+      td { border: none; padding: 6px 0; }
+      tr { border-bottom: 2px solid var(--border); padding: 12px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-box">
+      <i class="fa-solid fa-lock" style="font-size:2rem; color:#8B1E1E; margin-bottom:10px;"></i>
+      <h2>Priya Ruchulu Admin</h2>
+      <p style="font-size:0.88rem; color:#6B5B53;">Enter admin password to manage rates, items & orders</p>
+      <input type="password" id="adminPass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') checkLogin()" />
+      <button class="btn" style="width:100%;" onclick="checkLogin()">Login to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboard" class="hidden">
+    <header>
+      <div>
+        <strong>Priya Ruchulu — Store Manager</strong>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="index.html" target="_blank" style="color:#FFE8C8; text-decoration:none; font-size:0.88rem;">View Live Site ↗</a>
+        <button class="btn btn-sm" style="background:#5E1111;" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div id="dbWarning" class="card" style="background:#FEF2F2; border-color:#FECACA; color:#991B1B; display:none;">
+        <strong>Firebase Database URL Not Set:</strong> Open <code>script.js</code> on GitHub and paste your Firebase Realtime Database URL so changes sync live across all devices!
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchAdminTab('ordersTab', this)"><i class="fa-solid fa-receipt"></i> Customer Orders</button>
+        <button class="tab-btn" onclick="switchAdminTab('ratesTab', this)"><i class="fa-solid fa-tags"></i> Edit Rates & Items</button>
+        <button class="tab-btn" onclick="switchAdminTab('addTab', this)"><i class="fa-solid fa-plus-circle"></i> Add New Item</button>
+      </div>
+
+      <!-- 1. ORDERS TAB -->
+      <div id="ordersTab" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3>Customer Orders</h3>
+          <button class="btn btn-sm" onclick="loadAdminData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        </div>
+        <div id="ordersContainer"><p style="margin-top:12px; color:#6B5B53;">Loading orders...</p></div>
+      </div>
+
+      <!-- 2. EDIT RATES TAB -->
+      <div id="ratesTab" class="card hidden">
+        <h3>Manage Product Rates (₹)</h3>
+        <p style="font-size:0.85rem; color:#6B5B53;">Change 250g, 500g, or 1kg prices and click <strong>Save</strong> to update immediately on website.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Item Name</th>
+              <th>Category</th>
+              <th>250g / 500g / 1kg Prices (₹)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductList"></tbody>
+        </table>
+      </div>
+
+      <!-- 3. ADD NEW ITEM TAB -->
+      <div id="addTab" class="card hidden">
+        <h3>Add New Product to Store</h3>
+        <div class="grid-form">
+          <div>
+            <label>Category</label>
+            <select id="newCat">
+              <option value="veg">Veg Pickles</option>
+              <option value="nonveg">Non-Veg Pickles</option>
+              <option value="uggu">Childrens Uggu</option>
+              <option value="dryfruits">Dry Fruits</option>
+            </select>
+          </div>
+          <div>
+            <label>Item Name (English) *</label>
+            <input type="text" id="newName" placeholder="e.g., Gongura Pickle" />
+          </div>
+          <div>
+            <label>Telugu Name *</label>
+            <input type="text" id="newTelugu" placeholder="e.g., గోంగూర పచ్చడి" />
+          </div>
+          <div>
+            <label>Image Path or URL *</label>
+            <input type="text" id="newImage" placeholder="images/veg-gongura.jpg" />
+          </div>
+          <div>
+            <label>250g Price (₹) *</label>
+            <input type="number" id="newP250" placeholder="140" />
+          </div>
+          <div>
+            <label>500g Price (₹) *</label>
+            <input type="number" id="newP500" placeholder="260" />
+          </div>
+          <div>
+            <label>1kg Price (₹) *</label>
+            <input type="number" id="newP1000" placeholder="500" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label>Short Description</label>
+          <textarea id="newDesc" rows="2" placeholder="Authentic homemade Andhra style..."></textarea>
+        </div>
+        <button class="btn" style="margin-top:14px;" onclick="addNewProduct()">
+          <i class="fa-solid fa-plus"></i> Add Item to Website
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const ADMIN_PASSWORD = "priya2026"; // Change password anytime here
+
+    function checkLogin() {
+      const pass = document.getElementById("adminPass").value;
+      if (pass === ADMIN_PASSWORD) {
+        sessionStorage.setItem("pr_admin_logged", "true");
+        showDashboard();
+      } else {
+        alert("Incorrect password!");
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem("pr_admin_logged");
+      location.reload();
+    }
+
+    function showDashboard() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+      if (!FIREBASE_DB_URL) {
+        document.getElementById("dbWarning").style.display = "block";
+      }
+      loadAdminData();
+    }
+
+    function switchAdminTab(tabId, btn) {
+      ["ordersTab", "ratesTab", "addTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    async function loadAdminData() {
+      await syncProductsFromCloud();
+      renderAdminProducts();
+      await renderAdminOrders();
+    }
+
+    function renderAdminProducts() {
+      const tbody = document.getElementById("adminProductList");
+      tbody.innerHTML = PRODUCTS.map((p, idx) => `
+        <tr>
+          <td><strong>${p.name}</strong><br><small style="color:#D97706;">${p.telugu}</small></td>
+          <td>${p.category.toUpperCase()}</td>
+          <td>
+            <div class="price-inputs">
+              <input type="number" id="p250-${idx}" value="${p.variants[0].price}" title="250g" />
+              <input type="number" id="p500-${idx}" value="${p.variants[1].price}" title="500g" />
+              <input type="number" id="p1000-${idx}" value="${p.variants[2].price}" title="1kg" />
+            </div>
+          </td>
+          <td style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-green" onclick="saveProductPrice(${idx})">Save</button>
+            <button class="btn btn-sm btn-red" onclick="deleteProduct(${idx})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function saveProductPrice(idx) {
+      PRODUCTS[idx].variants[0].price = Number(document.getElementById(`p250-${idx}`).value);
+      PRODUCTS[idx].variants[1].price = Number(document.getElementById(`p500-${idx}`).value);
+      PRODUCTS[idx].variants[2].price = Number(document.getElementById(`p1000-${idx}`).value);
+      await saveProductsToCloud();
+      alert(`Updated prices for ${PRODUCTS[idx].name}!`);
+    }
+
+    async function deleteProduct(idx) {
+      if (!confirm(`Delete ${PRODUCTS[idx].name}?`)) return;
+      PRODUCTS.splice(idx, 1);
+      await saveProductsToCloud();
+      renderAdminProducts();
+    }
+
+    async function addNewProduct() {
+      const name = document.getElementById("newName").value.trim();
+      const telugu = document.getElementById("newTelugu").value.trim();
+      const image = document.getElementById("newImage").value.trim() || "images/veg-mango.jpg";
+      const p250 = Number(document.getElementById("newP250").value);
+      const p500 = Number(document.getElementById("newP500").value);
+      const p1000 = Number(document.getElementById("newP1000").value);
+      const desc = document.getElementById("newDesc").value.trim() || "Authentic homemade Andhra delicacy.";
+      const category = document.getElementById("newCat").value;
+
+      if (!name || !p250 || !p500 || !p1000) {
+        alert("Please fill Item Name and all 3 prices!");
+        return;
+      }
+
+      PRODUCTS.push({
+        id: "item-" + Date.now(),
+        category,
+        name,
+        telugu,
+        desc,
+        image,
+        variants: [
+          { weight: "250g", price: p250 },
+          { weight: "500g", price: p500 },
+          { weight: "1kg", price: p1000 }
+        ]
+      });
+
+      await saveProductsToCloud();
+      alert(`${name} added to live website!`);
+      renderAdminProducts();
+    }
+
+    async function renderAdminOrders() {
+      const container = document.getElementById("ordersContainer");
+      const orders = await fetchOrdersFromCloud();
+      if (!orders || orders.length === 0) {
+        container.innerHTML = "<p style='margin-top:12px; color:#6B5B53;'>No orders received yet.</p>";
+        return;
+      }
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Customer</th>
+              <th>Items Ordered</th>
+              <th>Total & Payment</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${orders.map(o => `
+              <tr>
+                <td><small>${o.date}</small></td>
+                <td><strong>${o.name}</strong><br>${o.phone}<br><small>${o.address}</small></td>
+                <td>${o.items}</td>
+                <td><strong>₹${o.total}</strong><br><small>${o.paymentMode}</small></td>
+                <td>
+                  <span class="status-badge ${o.status === 'Delivered' ? 'status-done' : 'status-new'}">${o.status}</span><br>
+                  ${o.status !== 'Delivered' ? `<button class="btn btn-sm btn-green" style="margin-top:6px;" onclick="markDelivered('${o.id}')">Mark Delivered</button>` : ''}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function markDelivered(orderId) {
+      if (!FIREBASE_DB_URL) return;
+      await fetch(`${FIREBASE_DB_URL}/orders/${orderId}.json`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "Delivered" })
+      });
+      renderAdminOrders();
+    }
+
+    if (sessionStorage.getItem("pr_admin_logged") === "true") {
+      showDashboard();
+    }
+  </script>
+</body>
+</html>
