@@ -1,13 +1,20 @@
 const WHATSAPP_NUMBER = "917993745484";
 
+const CATEGORY_META = {
+  veg: { title: "Traditional Veg Pickles", subtitle: "Sun-cured & prepared with cold-pressed groundnut oil" },
+  nonveg: { title: "Signature Non-Veg Pickles", subtitle: "Fresh, tender & packed with authentic Andhra spices" },
+  uggu: { title: "Childrens Homemade Uggu", subtitle: "100% natural sprouted grains & nuts nutrition mix" },
+  dryfruits: { title: "Premium Dry Fruits & Nuts", subtitle: "Hand-picked A-grade crunchy dry fruits" }
+};
+
 const PRODUCTS = [
-  // 1. VEG PICKLES
+  // ================= 1. VEG PICKLES (7) =================
   {
     id: "veg-mango",
     category: "veg",
     name: "Avakaya Mango Pickle",
     telugu: "ఆవకాయ మామిడి పచ్చడి",
-    desc: "Classic spicy Andhra cut-mango pickle cured with Guntur red chilli, mustard powder & cold-pressed groundnut oil.",
+    desc: "Classic spicy Andhra cut-mango pickle cured with Guntur red chilli, mustard powder & pure groundnut oil.",
     image: "https://images.unsplash.com/photo-1589135233689-d538047313d4?auto=format&fit=crop&w=700&q=80",
     variants: [
       { weight: "250g", price: 140 },
@@ -20,7 +27,7 @@ const PRODUCTS = [
     category: "veg",
     name: "Sun-Dried Tomato Pickle",
     telugu: "టమాటా నిల్వ పచ్చడి",
-    desc: "Tangy, rich sun-dried country tomato pickle tempered with garlic cloves, curry leaves, and roasted spices.",
+    desc: "Tangy sun-dried country tomato pickle tempered with garlic cloves, curry leaves, and roasted spices.",
     image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=700&q=80",
     variants: [
       { weight: "250g", price: 130 },
@@ -46,7 +53,7 @@ const PRODUCTS = [
     category: "veg",
     name: "Pandu Mirchi Pickle",
     telugu: "పండుమిర్చి పచ్చడి",
-    desc: "Vibrant ripe red chilli pickle balanced with tamarind pulp, garlic, and traditional village-style tempering.",
+    desc: "Vibrant ripe red chilli pickle balanced with tamarind pulp, garlic, and village-style tempering.",
     image: "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=700&q=80",
     variants: [
       { weight: "250g", price: 140 },
@@ -72,7 +79,7 @@ const PRODUCTS = [
     category: "veg",
     name: "Roasted Palli (Peanut) Pickle",
     telugu: "పల్లీ కారం పచ్చడి",
-    desc: "Crunchy roasted groundnuts ground with tamarind, garlic, and spicy red chilli tadka—perfect with hot rice & ghee.",
+    desc: "Crunchy roasted groundnuts ground with tamarind, garlic, and spicy red chilli tadka.",
     image: "https://images.unsplash.com/photo-1567892737950-30c4db37cd89?auto=format&fit=crop&w=700&q=80",
     variants: [
       { weight: "250g", price: 130 },
@@ -94,7 +101,7 @@ const PRODUCTS = [
     ]
   },
 
-  // 2. NON-VEG PICKLES
+  // ================= 2. NON-VEG PICKLES (5) =================
   {
     id: "nonveg-chicken",
     category: "nonveg",
@@ -161,13 +168,13 @@ const PRODUCTS = [
     ]
   },
 
-  // 3. CHILDRENS UGGU
+  // ================= 3. CHILDRENS UGGU (2) =================
   {
     id: "uggu-weightgain",
     category: "uggu",
     name: "Weight Gain Childrens Uggu",
     telugu: "పిల్లల బరువు పెరిగే ఉగ్గు",
-    desc: "Nutrient-dense blend of sprouted ragi, roasted almonds, cashews, moong dal, rice & cardamom for healthy weight gain.",
+    desc: "Nutrient-dense blend of sprouted ragi, roasted almonds, cashews, moong dal, rice & cardamom for healthy growth.",
     image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=700&q=80",
     variants: [
       { weight: "250g", price: 180 },
@@ -180,7 +187,7 @@ const PRODUCTS = [
     category: "uggu",
     name: "16-Ingredient Multigrain Uggu",
     telugu: "మల్టీ గ్రెయిన్ ఉగ్గు",
-    desc: "Wholesome easy-to-digest porridge mix made from sprouted millets, pulses, red rice, and mild jeera for strong immunity.",
+    desc: "Wholesome easy-to-digest porridge mix made from sprouted millets, pulses, red rice, and mild jeera.",
     image: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=700&q=80",
     variants: [
       { weight: "250g", price: 170 },
@@ -189,7 +196,7 @@ const PRODUCTS = [
     ]
   },
 
-  // 4. DRY FRUITS
+  // ================= 4. DRY FRUITS (7) =================
   {
     id: "df-badam",
     category: "dryfruits",
@@ -248,224 +255,4 @@ const PRODUCTS = [
     name: "Golden Kishmish (Seedless Raisins)",
     telugu: "ఎండు ద్రాక్ష (కిస్మిస్)",
     desc: "Plump, sun-dried golden seedless raisins packed with natural iron and antioxidants.",
-    image: "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=700&q=80",
-    variants: [
-      { weight: "250g", price: 120 },
-      { weight: "500g", price: 230 },
-      { weight: "1kg", price: 450 }
-    ]
-  },
-  {
-    id: "df-anjeer",
-    category: "dryfruits",
-    name: "Premium Dried Anjeer (Figs)",
-    telugu: "అంజీర్",
-    desc: "Soft, fiber-rich sun-dried figs ideal for digestion, bone strength, and natural energy.",
-    image: "https://images.unsplash.com/photo-1601379327928-bedfaf9da2d0?auto=format&fit=crop&w=700&q=80",
-    variants: [
-      { weight: "250g", price: 340 },
-      { weight: "500g", price: 660 },
-      { weight: "1kg", price: 1300 }
-    ]
-  },
-  {
-    id: "df-dates",
-    category: "dryfruits",
-    name: "Soft Kimia Khajoor (Dates)",
-    telugu: "ఖర్జూరం",
-    desc: "Melt-in-mouth, naturally sweet premium dates packed with instant energy and essential minerals.",
-    image: "https://images.unsplash.com/photo-1593152167544-085d3b9c4938?auto=format&fit=crop&w=700&q=80",
-    variants: [
-      { weight: "250g", price: 150 },
-      { weight: "500g", price: 290 },
-      { weight: "1kg", price: 560 }
-    ]
-  }
-];
-
-let cart = [];
-
-function renderProducts() {
-  const grids = {
-    veg: document.getElementById("vegGrid"),
-    nonveg: document.getElementById("nonvegGrid"),
-    uggu: document.getElementById("ugguGrid"),
-    dryfruits: document.getElementById("dryfruitsGrid")
-  };
-
-  PRODUCTS.forEach((product) => {
-    const isNonVeg = product.category === "nonveg";
-    const badgeHTML = isNonVeg
-      ? `<span class="diet-badge diet-nonveg"><i class="fa-solid fa-circle"></i> Non-Veg</span>`
-      : `<span class="diet-badge diet-veg"><i class="fa-solid fa-circle"></i> 100% Veg</span>`;
-
-    const optionsHTML = product.variants
-      .map((v, idx) => `<option value="${idx}">${v.weight} — ₹${v.price}</option>`)
-      .join("");
-
-    const card = document.createElement("div");
-    card.className = "product-card";
-    card.innerHTML = `
-      <div class="product-img-wrap">
-        ${badgeHTML}
-        <img src="${product.image}" alt="${product.name}" loading="lazy" />
-      </div>
-      <div class="product-body">
-        <h3 class="product-title">${product.name}</h3>
-        <div class="product-telugu">${product.telugu}</div>
-        <p class="product-desc">${product.desc}</p>
-        <select class="weight-select" id="select-${product.id}">
-          ${optionsHTML}
-        </select>
-        <div class="card-actions">
-          <button class="btn-add" onclick="addToCart('${product.id}')">
-            <i class="fa-solid fa-plus"></i> Add to List
-          </button>
-          <button class="btn-wa-direct" onclick="quickWhatsApp('${product.id}')">
-            <i class="fa-brands fa-whatsapp"></i> Buy Now
-          </button>
-        </div>
-      </div>
-    `;
-    if (grids[product.category]) {
-      grids[product.category].appendChild(card);
-    }
-  });
-}
-
-function addToCart(productId) {
-  const product = PRODUCTS.find((p) => p.id === productId);
-  const selectEl = document.getElementById(`select-${productId}`);
-  const variant = product.variants[parseInt(selectEl.value, 10)];
-  const itemKey = `${product.id}-${variant.weight}`;
-
-  const existing = cart.find((item) => item.key === itemKey);
-  if (existing) {
-    existing.qty += 1;
-  } else {
-    cart.push({
-      key: itemKey,
-      name: product.name,
-      weight: variant.weight,
-      price: variant.price,
-      qty: 1
-    });
-  }
-  updateCartUI();
-  toggleCart(true);
-}
-
-function changeQty(index, delta) {
-  cart[index].qty += delta;
-  if (cart[index].qty <= 0) {
-    cart.splice(index, 1);
-  }
-  updateCartUI();
-}
-
-function updateCartUI() {
-  const countEl = document.getElementById("cartCount");
-  const itemsEl = document.getElementById("cartItems");
-  const totalEl = document.getElementById("cartTotal");
-
-  const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
-  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
-  countEl.textContent = totalQty;
-  totalEl.textContent = `₹${totalAmount}`;
-
-  if (cart.length === 0) {
-    itemsEl.innerHTML = `<p class="empty-msg">Your order list is empty. Add your favorite items!</p>`;
-    return;
-  }
-
-  itemsEl.innerHTML = cart
-    .map(
-      (item, idx) => `
-      <div class="cart-item">
-        <div class="cart-item-info">
-          <strong>${item.name}</strong>
-          <small>${item.weight} × ₹${item.price} = ₹${item.price * item.qty}</small>
-        </div>
-        <div class="qty-controls">
-          <button onclick="changeQty(${idx}, -1)">-</button>
-          <span>${item.qty}</span>
-          <button onclick="changeQty(${idx}, 1)">+</button>
-        </div>
-      </div>
-    `
-    )
-    .join("");
-}
-
-function toggleCart(forceOpen = null) {
-  const drawer = document.getElementById("cartDrawer");
-  const overlay = document.getElementById("cartOverlay");
-  if (forceOpen === true) {
-    drawer.classList.add("open");
-    overlay.classList.add("open");
-  } else {
-    drawer.classList.toggle("open");
-    overlay.classList.toggle("open");
-  }
-}
-
-function toggleMenu() {
-  document.getElementById("navLinks").classList.toggle("active");
-}
-
-function quickWhatsApp(productId) {
-  const product = PRODUCTS.find((p) => p.id === productId);
-  const selectEl = document.getElementById(`select-${productId}`);
-  const variant = product.variants[parseInt(selectEl.value, 10)];
-
-  const msg = `Hello *Priyamaina Ruchulu*! 👋
-I would like to order:
-• *${product.name}* (${variant.weight}) - ₹${variant.price}
-
-Please confirm availability and delivery details.`;
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
-}
-
-function sendWhatsAppOrder() {
-  if (cart.length === 0) {
-    alert("Please add at least one item to your order list first!");
-    return;
-  }
-  const custName = document.getElementById("custName").value.trim();
-  const custAddress = document.getElementById("custAddress").value.trim();
-
-  if (!custName || !custAddress) {
-    alert("Please enter your Name and Delivery City/Address.");
-    return;
-  }
-
-  let lines = cart.map(
-    (item, i) => `${i + 1}. *${item.name}* (${item.weight}) x ${item.qty} = ₹${item.price * item.qty}`
-  );
-  const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
-  const message =
-    `Namaste *Priyamaina Ruchulu*! 🙏
-` +
-    `New Order Request:
-
-` +
-    `*Customer:* ${custName}
-` +
-    `*Address:* ${custAddress}
-
-` +
-    `*Order Items:*
-${lines.join("
-")}
-
-` +
-    `*Estimated Total:* ₹${totalAmount}
-` +
-    `Please confirm my order!`;
-
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
-}
-
-document.addEventListener("DOMContentLoaded", renderProducts);
+    image: "
