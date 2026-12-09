@@ -1,6 +1,6 @@
 // ===== CONFIGURATION =====
 const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
-const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.firebaseio.com";
+const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
 const WHATSAPP_NUMBER = "917993745484";
 const FREE_SHIPPING_LIMIT = 999;
 const SHIPPING_CHARGE = 60;
@@ -63,22 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function syncProductsFromCloud() {
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}/products.json`);
-    const data = await res.json();
-    const list = Array.isArray(data) ? data : (data && typeof data === "object" ? Object.values(data) : []);
-    const validList = list.filter(p => p && p.category && p.name && p.weights);
-    if (validList.length > 0) {
-      products = validList;
-      renderCatalog();
-    }
-  } catch (err) {
-    console.log("Using built-in catalog");
-  }
-}
-
-async function syncPromosFromCloud() {
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
+    const res = await fetch(`${FIREBASE_DB_URL}/products.json`); const data = await res.json(); const list = Array.isArray(data) ? data : (data && typeof data === "object" && !data.error ? Object.values(data) : []); const validList = list.filter(p => p && p.category && p.name && p.weights); if (validList.length > 0) { products = validList; renderCatalog(); } } catch (err) { console.log("Using built-in catalog"); } }  async function syncPromosFromCloud() { try { const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
     const data = await res.json();
     if (data && typeof data === "object" && !data.error) {
       promoCodesList = Object.entries(data)
@@ -161,51 +146,9 @@ function createProductCard(p) {
 
 function updateCardPrice(id) {
   const product = products.find(p => p.id === id);
-  const weightSel = document.getElementById(`weight-${id}`);
-  const priceEl = document.getElementById(`price-${id}`);
+  const weightSel = document.getElementById(`weight-${id}`); const priceEl = document.getElementById(`price-${id}`);
   if (product && weightSel && priceEl) {
-    priceEl.textContent = `₹${product.weights[weightSel.value]}`;
-  }
-}
-
-function selectTab(cat, e, scroll = false) {
-  if (e) e.preventDefault();
-  activeCategory = cat;
-
-  document.querySelectorAll(".sub-nav a").forEach(a => a.classList.remove("active-tab"));
-  document.querySelectorAll(".pill").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.cat === cat);
-  });
-
-  const headingMap = {
-    all: "All Homemade Products",
-    veg: "Traditional Veg Pickles",
-    nonveg: "Authentic Non-Veg Pickles",
-    uggu: "Nutritious Childrens Uggu",
-    dryfruits: "Premium A-Grade Dry Fruits"
-  };
-  const heading = document.getElementById("catalogHeading");
-  if (heading) heading.textContent = headingMap[cat] || "Products";
-
-  renderCatalog();
-  if (scroll) {
-    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-  }
-}
-
-function filterProducts() {
-  renderCatalog();
-}
-
-function toggleMenu() {
-  document.getElementById("navLinks")?.classList.toggle("open");
-}
-
-// ===== CART & PROMO CODE FUNCTIONS =====
-function addToCart(id) {
-  const product = products.find(p => p.id === id);
-  if (!product) return;
-  const weight = document.getElementById(`weight-${id}`)?.value || Object.keys(product.weights)[0];
+    priceEl.textContent = `₹${product.weights[weightSel.value]}`; } }  function selectTab(cat, e, scroll = false) { if (e) e.preventDefault(); activeCategory = cat;  document.querySelectorAll(".sub-nav a").forEach(a => a.classList.remove("active-tab")); document.querySelectorAll(".pill").forEach(btn => { btn.classList.toggle("active", btn.dataset.cat === cat); });  const headingMap = { all: "All Homemade Products", veg: "Traditional Veg Pickles", nonveg: "Authentic Non-Veg Pickles", uggu: "Nutritious Childrens Uggu", dryfruits: "Premium A-Grade Dry Fruits" }; const heading = document.getElementById("catalogHeading"); if (heading) heading.textContent = headingMap[cat] \vert{}\vert{} "Products";  renderCatalog(); if (scroll) { document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); } }  function filterProducts() { renderCatalog(); }  function toggleMenu() { document.getElementById("navLinks")?.classList.toggle("open"); }  // ===== CART & PROMO CODE FUNCTIONS ===== function addToCart(id) { const product = products.find(p => p.id === id); if (!product) return; const weight = document.getElementById(`weight-${id}`)?.value || Object.keys(product.weights)[0];
   const price = product.weights[weight];
 
   const existing = cart.find(item => item.id === id && item.weight === weight);
@@ -259,7 +202,7 @@ async function applyPromoCode() {
   if (subtotal < minAmt) {
     appliedPromo = null;
     msgEl.style.color = "#DC2626";
-    msgEl.textContent = `Minimum purchase of ₹${minAmt} required for code ${found.code}.`;
+    msgEl.textContent = `Minimum purchase of ₹${minAmt} required for code${found.code}.`;
     renderCart();
     return;
   }
@@ -348,19 +291,12 @@ function renderCart() {
   }).join("");
 
   const { subtotal, discount, shipping, total } = calculateCartTotals();
-  document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;
-
-  const discountRow = document.getElementById("discountRow");
-  if (discount > 0 && appliedPromo) {
-    discountRow.style.display = "flex";
-    document.getElementById("discountLabel").textContent = `Promo (${appliedPromo.code} - ${appliedPromo.discountPercent}%):`;
-    document.getElementById("cartDiscount").textContent = `-₹${discount}`;
+  document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;  const discountRow = document.getElementById("discountRow"); if (discount > 0 && appliedPromo) { discountRow.style.display = "flex"; document.getElementById("discountLabel").textContent = `Promo (${appliedPromo.code} - ${appliedPromo.discountPercent}\%):`; document.getElementById("cartDiscount").textContent = `-₹${discount}`;
   } else {
     discountRow.style.display = "none";
   }
 
-  document.getElementById("cartShipping").textContent = shipping === 0 ? "FREE" : `₹${shipping}`;
-  document.getElementById("cartTotal").textContent = `₹${total}`;
+  document.getElementById("cartShipping").textContent = shipping === 0 ? "FREE" : `₹${shipping}`; document.getElementById("cartTotal").textContent = `₹${total}`;
 }
 
 function toggleCart(forceOpen = null) {
@@ -414,203 +350,4 @@ function openPolicy(type, e) {
     },
     refund: {
       title: "Refund & Cancellation Policy",
-      body: `<p><strong>Cancellations:</strong> Orders can be cancelled within 4 hours of placement before batch packing begins by calling/WhatsApping +91 79937 45484.<br><br><strong>Refunds & Replacements:</strong> Being perishable homemade food items, we do not accept general returns once delivered. However, if you receive a damaged, leaked, or wrong item, please share an unboxing photo/video within 24 hours of delivery—we will send a free replacement or process a full refund to your original payment method within 5–7 business days.</p>`
-    },
-    shipping: {
-      title: "Shipping & Delivery Policy",
-      body: `<p>All orders are freshly packed and dispatched within <strong>24–48 working hours</strong> from Vijayawada, Andhra Pradesh.<br><br>• <strong>Andhra Pradesh & Telangana:</strong> 2–4 business days.<br>• <strong>Rest of India:</strong> 4–7 business days.<br>• <strong>Shipping Fee:</strong> FREE shipping on orders above ₹999 (₹60 flat fee below ₹999).</p>`
-    }
-  };
-
-  const p = policies[type];
-  if (!p) return;
-  const modal = document.getElementById("productModal");
-  document.getElementById("modalContent").innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid #EADBC8; padding-bottom:8px;">
-      <h3>${p.title}</h3>
-      <button onclick="closeModal()" class="close-btn">&times;</button>
-    </div>
-    <div style="font-size:0.9rem; line-height:1.6; color:#3D2B22;">${p.body}</div>
-  `;
-  modal.style.display = "flex";
-}
-
-function closeModal(e) {
-  if (!e || e.target.id === "productModal") {
-    document.getElementById("productModal").style.display = "none";
-  }
-}
-
-function handleUrlHash() {
-  const hash = window.location.hash;
-  if (hash === "#policy-privacy") openPolicy("privacy");
-  if (hash === "#policy-terms") openPolicy("terms");
-  if (hash === "#policy-refund") openPolicy("refund");
-  if (hash === "#policy-shipping") openPolicy("shipping");
-}
-
-// ===== ORDER ID (1XXXXC), RAZORPAY & ONLY SMS CONFIRMATION =====
-function generateOrderId() {
-  const fourDigits = Math.floor(1000 + Math.random() * 9000);
-  return `1${fourDigits}C`;
-}
-
-function buildOrderSummary(orderId) {
-  const name = document.getElementById("custName").value.trim();
-  const phone = document.getElementById("custPhone").value.trim();
-  const address = document.getElementById("custAddress").value.trim();
-
-  if (cart.length === 0) {
-    alert("Your cart is empty! Please add items first.");
-    return null;
-  }
-  if (!name || !phone || !address) {
-    alert("Please enter your Name, Mobile Number, and Delivery Address.");
-    return null;
-  }
-
-  const itemsList = [];
-  let orderLines = `*Order Id :* ${orderId}\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items Ordered:*\n`;
-
-  cart.forEach((item, idx) => {
-    const lineTotal = item.price * item.qty;
-    itemsList.push({
-      name: item.name,
-      weight: item.weight,
-      qty: item.qty,
-      price: item.price,
-      lineTotal
-    });
-    orderLines += `${idx + 1}. ${item.name} (${item.weight}) x ${item.qty} = ₹${lineTotal}\n`;
-  });
-
-  const { subtotal, discount, shipping, total } = calculateCartTotals();
-  const promoUsed = appliedPromo ? `${appliedPromo.code} (${appliedPromo.discountPercent}% OFF)` : "None";
-
-  orderLines += `\n*Subtotal:* ₹${subtotal}`;
-  if (discount > 0) orderLines += `\n*Promo Discount (${promoUsed}):* -₹${discount}`;
-  orderLines += `\n*Shipping:* ${shipping === 0 ? "FREE" : "₹" + shipping}\n*Total Paid:* ₹${total}`;
-
-  return { name, phone, address, subtotal, discount, promoUsed, shipping, total, itemsList, orderText: orderLines };
-}
-
-async function saveOrderToCloud(orderId, summary, paymentId) {
-  try {
-    const newOrder = {
-      orderId: orderId,
-      customerName: summary.name,
-      customerPhone: summary.phone,
-      customerAddress: summary.address,
-      items: summary.itemsList,
-      subtotal: summary.subtotal,
-      discount: summary.discount,
-      promoUsed: summary.promoUsed,
-      shipping: summary.shipping,
-      total: summary.total,
-      paymentMethod: "Razorpay Online",
-      paymentId: paymentId,
-      status: "Order Confirmed",
-      createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-    };
-    await fetch(`${FIREBASE_DB_URL}/orders.json`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(newOrder)
-    });
-  } catch (e) {
-    console.error("Order cloud sync error:", e);
-  }
-}
-
-function showOrderSuccessPopup(orderId, summary, paymentId) {
-  let cleanPhone = summary.phone.replace(/\D/g, "");
-  if (cleanPhone.length === 10) cleanPhone = "91" + cleanPhone;
-
-  // Option 1: Exact SMS format requested
-  const smsText = `Order Id : ${orderId} is confirmed please wait further updates. issues- info@priyaruchulu`;
-
-  const modal = document.getElementById("productModal");
-  const content = document.getElementById("modalContent");
-  content.innerHTML = `
-    <div style="text-align:center; padding:10px 6px;">
-      <div style="display:flex; justify-content:flex-end;">
-        <button onclick="closeModal()" class="close-btn">&times;</button>
-      </div>
-      <div style="width:64px; height:64px; border-radius:50%; background:#DCFCE7; color:#15803D; display:grid; place-items:center; margin:0 auto 12px; font-size:2rem;">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
-      <h2 style="color:#15803D; margin-bottom:6px;">Order Confirmed!</h2>
-      <p style="color:#4A382E; font-size:0.92rem; margin-bottom:14px;">Thank you <strong>${summary.name}</strong>! Your Order Id is generated.</p>
-      <div style="background:#FFF8EE; border:1px dashed #D97706; border-radius:10px; padding:12px; margin-bottom:16px; text-align:left; font-size:0.88rem; line-height:1.6;">
-        <div><strong>Order Id :</strong> <span style="color:#8B1E1E; font-size:1.08rem;">${orderId}</span></div>
-        <div><strong>Customer Phone:</strong> ${summary.phone}</div>
-        <div><strong>Amount Paid:</strong> ₹${summary.total}</div>
-        <div><strong>Payment ID:</strong> ${paymentId}</div>
-        <div><strong>Status:</strong> 1. Order Confirmed</div>
-      </div>
-      <div style="display:grid; gap:8px;">
-        <a href="sms:+${cleanPhone}?body=${encodeURIComponent(smsText)}" class="btn btn-primary" style="justify-content:center;">
-          <i class="fa-solid fa-comment-sms"></i> Send Order Id SMS (${orderId})
-        </a>
-      </div>
-    </div>
-  `;
-  modal.style.display = "flex";
-
-  // Payment success avvagane automatic ga SMS app trigger chestundi (Only SMS)
-  setTimeout(() => {
-    window.location.href = `sms:+${cleanPhone}?body=${encodeURIComponent(smsText)}`;
-  }, 500);
-}
-
-function payWithRazorpay() {
-  const orderId = generateOrderId();
-  const summary = buildOrderSummary(orderId);
-  if (!summary) return;
-
-  if (!RAZORPAY_KEY_ID || RAZORPAY_KEY_ID.includes("PASTE_YOUR")) {
-    alert("Please paste your Razorpay Live Key ID in script.js line 2.");
-    return;
-  }
-
-  let cleanPhone = summary.phone.replace(/\D/g, "");
-  if (cleanPhone.length === 10) cleanPhone = "+91" + cleanPhone;
-
-  const options = {
-    key: RAZORPAY_KEY_ID,
-    amount: summary.total * 100,
-    currency: "INR",
-    name: "Priya Ruchulu",
-    description: `Order Id : ${orderId}`,
-    prefill: {
-      name: summary.name,
-      contact: cleanPhone
-    },
-    notes: {
-      order_id: orderId,
-      customer_name: summary.name,
-      promo_used: summary.promoUsed,
-      address: summary.address
-    },
-    theme: { color: "#8B1E1E" },
-    handler: async function (response) {
-      await saveOrderToCloud(orderId, summary, response.razorpay_payment_id);
-      cart = [];
-      removePromoCode();
-      saveCart();
-      renderCart();
-      toggleCart(false);
-      showOrderSuccessPopup(orderId, summary, response.razorpay_payment_id);
-    }
-  };
-
-  const rzp = new Razorpay(options);
-  rzp.open();
-}
-
-function placeOrder() {
-  const orderId = generateOrderId();
-  const summary = buildOrderSummary(orderId);
-  if (!summary) return;
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary.orderText + "\n\nPlease confirm my order!")}`, "_blank");
-}
+      body: `<p><strong>Cancellations:</strong> Orders can be cancelled within 4 hours of placement before batch packing begins by calling/WhatsApp
