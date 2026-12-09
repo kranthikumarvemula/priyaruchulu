@@ -358,6 +358,7 @@
     // ===== CONFIGURATION =====
     const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
     const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FAST2SMS_API_KEY = "ixo32EoWDyEO9NpHnFSm67wBdZ3fgO2RfK2s6sINcdlUphbNEXruzjDBPovSLeZ2BAWGuNBLlIYNL9ew";
     const WHATSAPP_NUMBER = "917993745484";
     const FREE_SHIPPING_LIMIT = 999;
     const SHIPPING_CHARGE = 60;
@@ -806,10 +807,39 @@
       if (hash === "#policy-shipping") openPolicy("shipping");
     }
 
-    // ===== ORDER ID (1XXXXC), RAZORPAY & ONLY SMS CONFIRMATION =====
+    // ===== ORDER ID (1XXXXC), FAST2SMS AUTO SMS & RAZORPAY =====
     function generateOrderId() {
       const fourDigits = Math.floor(1000 + Math.random() * 9000);
       return `1${fourDigits}C`;
+    }
+
+    async function sendAutoSmsFast2SMS(phone, orderId) {
+      const clean10Digit = phone.replace(/\D/g, "").slice(-10);
+      if (clean10Digit.length !== 10) return false;
+
+      const smsText = `Order Id : ${orderId} is confirmed please wait further updates. issues- info@priyaruchulu`;
+      try {
+        const res = await fetch("https://www.fast2sms.com/dev/bulkV2", {
+          method: "POST",
+          headers: {
+            "authorization": FAST2SMS_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            route: "q",
+            message: smsText,
+            language: "english",
+            flash: 0,
+            numbers: clean10Digit
+          })
+        });
+        const data = await res.json();
+        console.log("Fast2SMS Response:", data);
+        return data && data.return === true;
+      } catch (err) {
+        console.error("Fast2SMS Error:", err);
+        return false;
+      }
     }
 
     function buildOrderSummary(orderId) {
@@ -879,11 +909,14 @@
       }
     }
 
-    function showOrderSuccessPopup(orderId, summary, paymentId) {
+    function showOrderSuccessPopup(orderId, summary, paymentId, smsSent) {
       let cleanPhone = summary.phone.replace(/\D/g, "");
       if (cleanPhone.length === 10) cleanPhone = "91" + cleanPhone;
 
       const smsText = `Order Id : ${orderId} is confirmed please wait further updates. issues- info@priyaruchulu`;
+      const smsStatusBadge = smsSent
+        ? `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-check-double"></i> Confirmation SMS sent automatically to ${summary.phone}!</div>`
+        : `<div style="background:#FEF3C7; color:#92400E; padding:7px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:12px;">Order saved! Tap below if SMS was not received on ${summary.phone}.</div>`;
 
       const modal = document.getElementById("productModal");
       const content = document.getElementById("modalContent");
@@ -896,7 +929,8 @@
             <i class="fa-solid fa-circle-check"></i>
           </div>
           <h2 style="color:#15803D; margin-bottom:6px;">Order Confirmed!</h2>
-          <p style="color:#4A382E; font-size:0.92rem; margin-bottom:14px;">Thank you <strong>${summary.name}</strong>! Your Order Id is generated.</p>
+          <p style="color:#4A382E; font-size:0.92rem; margin-bottom:10px;">Thank you <strong>${summary.name}</strong>! Your Order Id is generated.</p>
+          ${smsStatusBadge}
           <div style="background:#FFF8EE; border:1px dashed #D97706; border-radius:10px; padding:12px; margin-bottom:16px; text-align:left; font-size:0.88rem; line-height:1.6;">
             <div><strong>Order Id :</strong> <span style="color:#8B1E1E; font-size:1.08rem;">${orderId}</span></div>
             <div><strong>Customer Phone:</strong> ${summary.phone}</div>
@@ -912,10 +946,6 @@
         </div>
       `;
       modal.style.display = "flex";
-
-      setTimeout(() => {
-        window.location.href = `sms:+${cleanPhone}?body=${encodeURIComponent(smsText)}`;
-      }, 500);
     }
 
     function payWithRazorpay() {
@@ -945,12 +975,13 @@
         theme: { color: "#8B1E1E" },
         handler: async function (response) {
           await saveOrderToCloud(orderId, summary, response.razorpay_payment_id);
+          const smsSent = await sendAutoSmsFast2SMS(summary.phone, orderId);
           cart = [];
           removePromoCode();
           saveCart();
           renderCart();
           toggleCart(false);
-          showOrderSuccessPopup(orderId, summary, response.razorpay_payment_id);
+          showOrderSuccessPopup(orderId, summary, response.razorpay_payment_id, smsSent);
         }
       };
 
