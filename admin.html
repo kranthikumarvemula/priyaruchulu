@@ -75,7 +75,7 @@
         <div class="promo-form">
           <div>
             <label>Promo Code *</label>
-            <input type="text" id="newPromoCode" placeholder="e.g. PRIYA10" style="text-transform:uppercase;" />
+            <input type="text" id="newPromoCode" placeholder="e.g. PRIYA21" style="text-transform:uppercase;" />
           </div>
           <div>
             <label>Discount Percentage (%) *</label>
@@ -142,12 +142,16 @@
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
         const data = await res.json();
-        if (!data || data.error) {
+        if (!res.ok || (data && data.error)) {
+          container.innerHTML = "<p style='color:#DC2626; font-weight:600;'>Database Permission Error: Please set .read and .write to true in Firebase Realtime Database Rules.</p>";
+          return;
+        }
+        if (!data) {
           container.innerHTML = "<p style='color:#6B5344; font-size:0.88rem;'>No promo codes created yet.</p>";
           return;
         }
         const promos = Object.entries(data)
-          .filter(([k, v]) => v && v.code)
+          .filter(([k, v]) => v && typeof v === "object" && v.code)
           .map(([k, v]) => ({ firebaseKey: k, ...v }));
 
         if (promos.length === 0) {
@@ -173,7 +177,7 @@
           </div>
         `).join("");
       } catch (e) {
-        container.innerHTML = "<p style='color:red;'>Error loading promo codes.</p>";
+        container.innerHTML = "<p style='color:red;'>Network error loading promo codes.</p>";
       }
     }
 
@@ -187,38 +191,47 @@
         return;
       }
 
-      await fetch(`${FIREBASE_DB_URL}/promos.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          code,
-          discountPercent,
-          minAmount,
-          active: true,
-          createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
-        })
-      });
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/promos.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            code,
+            discountPercent,
+            minAmount,
+            active: true,
+            createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+          })
+        });
+        const result = await res.json();
+        if (!res.ok || (result && result.error)) {
+          alert("Firebase Save Blocked! Please go to Firebase Console -> Realtime Database -> Rules and set .read: true, .write: true.");
+          return;
+        }
 
-      document.getElementById("newPromoCode").value = "";
-      document.getElementById("newPromoPercent").value = "";
-      document.getElementById("newPromoMin").value = "";
-      loadAdminPromos();
-      alert(`Promo code ${code} (${discountPercent}% OFF above ₹${minAmount}) created!`);
+        document.getElementById("newPromoCode").value = "";
+        document.getElementById("newPromoPercent").value = "";
+        document.getElementById("newPromoMin").value = "";
+        await loadAdminPromos();
+        alert(`Promo code ${code} (${discountPercent}% OFF above ₹${minAmount}) saved successfully!`);
+      } catch (err) {
+        alert("Error saving promo code: " + err.message);
+      }
     }
 
     async function togglePromoActive(key, currentState) {
-      await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, {
+      const res = await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active: !currentState })
       });
-      loadAdminPromos();
+      if (res.ok) loadAdminPromos();
     }
 
     async function deletePromo(key) {
       if (!confirm("Delete this promo code?")) return;
-      await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, { method: "DELETE" });
-      loadAdminPromos();
+      const res = await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, { method: "DELETE" });
+      if (res.ok) loadAdminPromos();
     }
 
     // ===== CUSTOMER ORDERS & 3-STAGE TRACKING =====
@@ -228,7 +241,11 @@
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/orders.json`);
         const data = await res.json();
-        if (!data || data.error) {
+        if (!res.ok || (data && data.error)) {
+          container.innerHTML = "<div class='card'><p style='color:#DC2626;'>Database Permission Error: Set .read and .write to true in Firebase Rules.</p></div>";
+          return;
+        }
+        if (!data) {
           container.innerHTML = "<div class='card'><p>No confirmed online orders yet.</p></div>";
           return;
         }
@@ -263,7 +280,6 @@
       const oid = order.orderId || ("1" + order.firebaseKey.slice(-4).toUpperCase() + "C");
 
       if (status === "Order Confirmed") {
-        // Option 1: Only SMS
         const smsMsg = `Order Id : ${oid} is confirmed please wait further updates. issues- info@priyaruchulu`;
         return {
           href: `sms:+${phone}?body=${encodeURIComponent(smsMsg)}`,
@@ -371,7 +387,9 @@
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/products.json`);
         const data = await res.json();
-        if (data && Array.isArray(data) && data.length > 0) products = data;
+        const list = Array.isArray(data) ? data : (data && typeof data === "object" && !data.error ? Object.values(data) : []);
+        const validList = list.filter(p => p && p.category && p.name && p.weights);
+        if (validList.length > 0) products = validList;
       } catch (e) {}
 
       const editor = document.getElementById("productsEditor");
@@ -394,12 +412,21 @@
         p.weights["1kg"] = Number(document.getElementById(`p1000-${idx}`).value);
       });
 
-      await fetch(`${FIREBASE_DB_URL}/products.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(products)
-      });
-      alert("All product prices updated live on Priya Ruchulu!");
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/products.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(products)
+        });
+        const result = await res.json();
+        if (!res.ok || (result && result.error)) {
+          alert("Firebase Save Blocked! Please go to Firebase Console -> Realtime Database -> Rules and set .read: true, .write: true.");
+          return;
+        }
+        alert("All product prices updated live on Priya Ruchulu!");
+      } catch (err) {
+        alert("Error saving prices: " + err.message);
+      }
     }
   </script>
 </body>
