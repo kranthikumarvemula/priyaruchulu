@@ -108,10 +108,34 @@
     </div>
   </div>
 
-  <script src="script.js?v=5"></script>
   <script>
+    const DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const ADMIN_PIN = "1234";
     let allOrdersCache = [];
+
+    let adminProducts = [
+      { id: "veg-1", category: "veg", badge: "Pure Veg", name: "Avakaya Mango Pickle", telugu: "ఆవకాయ మామిడి పచ్చడి", desc: "Classic spicy Andhra cut-mango pickle cured with Guntur red chilli, mustard powder & pure groundnut oil.", image: "images/veg-mango.png", weights: { "250g": 140, "500g": 260, "1kg": 500 } },
+      { id: "veg-2", category: "veg", badge: "Pure Veg", name: "Sun-Dried Tomato Pickle", telugu: "టమాటా నిల్వ పచ్చడి", desc: "Tangy sun-dried country tomato pickle tempered with garlic cloves, curry leaves, and roasted spices.", image: "images/veg-tomato.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
+      { id: "veg-3", category: "veg", badge: "Pure Veg", name: "Tamarind (Chintapandu) Pickle", telugu: "చింతపండు తొక్కు పచ్చడి", desc: "Traditional tangy tamarind thokku blended with roasted fenugreek, red chillies, and aromatic tadka.", image: "images/veg-chintapandu.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
+      { id: "veg-4", category: "veg", badge: "Pure Veg", name: "Pandu Mirchi Pickle", telugu: "పండుమిర్చి పచ్చడి", desc: "Vibrant ripe red chilli pickle balanced with tamarind pulp, garlic, and village-style tempering.", image: "images/veg-pandumirchi.png", weights: { "250g": 140, "500g": 260, "1kg": 500 } },
+      { id: "veg-5", category: "veg", badge: "Pure Veg", name: "Nimmakaya (Lemon) Pickle", telugu: "నిమ్మకాయ ఊరగాయ", desc: "Naturally sun-matured juicy lemon pickle infused with turmeric, chilli powder, and zero oil bitterness.", image: "images/veg-lemon.png", weights: { "250g": 120, "500g": 220, "1kg": 420 } },
+      { id: "veg-6", category: "veg", badge: "Pure Veg", name: "Palli (Peanut) Pickle", telugu: "పల్లీ నిల్వ పచ్చడి", desc: "Roasted groundnut spicy chutney-pickle ground with garlic, tamarind, and crisp curry leaf tadka.", image: "images/veg-palli.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
+      { id: "veg-7", category: "veg", badge: "Pure Veg", name: "Dosakaya Pickle", telugu: "దోసకాయ ఆవకాయ", desc: "Crunchy yellow cucumber cubes marinated in mustard-chilli masala and cold-pressed groundnut oil.", image: "images/veg-dosakaya.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
+      { id: "nv-1", category: "nonveg", badge: "Non-Veg", name: "Boneless Chicken Pickle", telugu: "కోడి మాంసం పచ్చడి", desc: "Tender farm-fresh chicken pieces slow-roasted with homemade garam masala, ginger-garlic & groundnut oil.", image: "images/nonveg-chicken.png", weights: { "250g": 260, "500g": 500, "1kg": 960 } },
+      { id: "nv-2", category: "nonveg", badge: "Non-Veg", name: "Boneless Mutton Pickle", telugu: "మటన్ నిల్వ పచ్చడి", desc: "Succulent tender goat meat cooked to perfection in rich spicy Andhra masala and aromatic spices.", image: "images/nonveg-mutton.png", weights: { "250g": 360, "500g": 700, "1kg": 1350 } },
+      { id: "nv-3", category: "nonveg", badge: "Non-Veg", name: "Spicy Mutton Boti Pickle", telugu: "బోటి నిల్వ పచ్చడి", desc: "Hygienically cleaned and slow-cooked traditional Boti pickle bursting with bold village spices.", image: "images/nonveg-boti.png", weights: { "250g": 280, "500g": 540, "1kg": 1040 } },
+      { id: "nv-4", category: "nonveg", badge: "Non-Veg", name: "Coastal Prawns (Royyalu) Pickle", telugu: "రొయ్యల నిల్వ పచ్చడి", desc: "Fresh coastal tiger prawns crisp-fried and blended with tangy lemon juice, garlic & Guntur spices.", image: "images/nonveg-prawns.png", weights: { "250g": 340, "500g": 660, "1kg": 1280 } },
+      { id: "nv-5", category: "nonveg", badge: "Non-Veg", name: "Boneless Fish (Korameenu) Pickle", telugu: "చేపల నిల్వ పచ్చడి", desc: "Firm boneless fish chunks marinated in roasted spices, curry leaves & cold-pressed groundnut oil.", image: "images/nonveg-fish.png", weights: { "250g": 300, "500g": 580, "1kg": 1120 } },
+      { id: "ug-1", category: "uggu", badge: "100% Natural", name: "Weight Gain Uggu Mix", telugu: "బరువు పెరిగే ఉగ్గు", desc: "Wholesome sprouted grains, almonds, roasted Bengal gram & rice blend crafted for healthy baby weight gain.", image: "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=600&q=80", weights: { "250g": 180, "500g": 340, "1kg": 650 } },
+      { id: "ug-2", category: "uggu", badge: "100% Natural", name: "Multi-Grain Uggu Mix", telugu: "మల్టీ గ్రెయిన్ ఉగ్గు", desc: "Nutrient-dense mix of ragi, jowar, green gram, red rice & dry fruits—easy to digest for growing kids.", image: "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?auto=format&fit=crop&w=600&q=80", weights: { "250g": 170, "500g": 320, "1kg": 620 } },
+      { id: "df-1", category: "dryfruits", badge: "A-Grade", name: "California Almonds (Badam)", telugu: "బాదం పప్పు", desc: "Crunchy, jumbo-sized premium California almonds packed fresh for daily immunity and brain health.", image: "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=600&q=80", weights: { "250g": 240, "500g": 460, "1kg": 900 } },
+      { id: "df-2", category: "dryfruits", badge: "A-Grade", name: "Whole Cashews (Jeedipappu W240)", telugu: "జీడిపప్పు", desc: "Creamy, whole W240 grade Palasa/Goa cashews—ideal for snacking, sweets, and rich gravies.", image: "images/dryfruits-cashews.png", weights: { "250g": 250, "500g": 480, "1kg": 940 } },
+      { id: "df-3", category: "dryfruits", badge: "A-Grade", name: "Roasted & Salted Pistachios (Pista)", telugu: "పిస్తా పప్పు", desc: "Naturally opened Iranian green pistachios lightly roasted for a crisp, heart-healthy snack.", image: "images/dryfruits-pista.png", weights: { "250g": 310, "500g": 600, "1kg": 1160 } },
+      { id: "df-4", category: "dryfruits", badge: "A-Grade", name: "Kashmiri Walnut Kernels (Akhrot)", telugu: "వాల్‌నట్స్", desc: "Light-amber, omega-3 rich Kashmiri walnut halves with zero bitterness and fresh crunch.", image: "images/dryfruits-walnuts.png", weights: { "250g": 320, "500g": 620, "1kg": 1200 } },
+      { id: "df-5", category: "dryfruits", badge: "A-Grade", name: "Golden Seedless Raisins (Kismis)", telugu: "ఎండు ద్రాక్ష", desc: "Sweet, plump sun-dried green-gold raisins packed with natural iron and antioxidants.", image: "images/dryfruits-raisins.png", weights: { "250g": 120, "500g": 230, "1kg": 440 } },
+      { id: "df-6", category: "dryfruits", badge: "A-Grade", name: "Afghan Dried Figs (Anjeer)", telugu: "అంజీర్", desc: "Soft, fiber-rich Afghan anjeer rings naturally dried without added sugar or sulphur.", image: "images/dryfruits-anjeer.png", weights: { "250g": 340, "500g": 660, "1kg": 1280 } },
+      { id: "df-7", category: "dryfruits", badge: "A-Grade", name: "Soft Kimia Dates (Khajoor)", telugu: "ఖర్జూరం", desc: "Melt-in-mouth dark Kimia dates naturally sweet and loaded with instant energy and minerals.", image: "images/dryfruits-dates.png", weights: { "250g": 140, "500g": 260, "1kg": 500 } }
+    ];
 
     function checkPin() {
       const val = document.getElementById("adminPin").value.trim();
@@ -140,10 +164,10 @@
       const container = document.getElementById("promosList");
       container.innerHTML = "<p>Loading promo codes...</p>";
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
+        const res = await fetch(`${DB_URL}/promos.json`);
         const data = await res.json();
         if (!res.ok || (data && data.error)) {
-          container.innerHTML = "<p style='color:#DC2626; font-weight:600;'>Database Permission Error: Please set .read and .write to true in Firebase Realtime Database Rules.</p>";
+          container.innerHTML = "<p style='color:#DC2626; font-weight:600;'>Database Permission Error: Set .read and .write to true in Firebase Rules.</p>";
           return;
         }
         if (!data) {
@@ -177,7 +201,7 @@
           </div>
         `).join("");
       } catch (e) {
-        container.innerHTML = "<p style='color:red;'>Network error loading promo codes.</p>";
+        container.innerHTML = `<p style='color:red;'>Error: ${e.message}</p>`;
       }
     }
 
@@ -192,7 +216,7 @@
       }
 
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/promos.json`, {
+        const res = await fetch(`${DB_URL}/promos.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -205,7 +229,7 @@
         });
         const result = await res.json();
         if (!res.ok || (result && result.error)) {
-          alert("Firebase Save Blocked! Please go to Firebase Console -> Realtime Database -> Rules and set .read: true, .write: true.");
+          alert("Firebase Save Blocked! Check Firebase Rules.");
           return;
         }
 
@@ -220,7 +244,7 @@
     }
 
     async function togglePromoActive(key, currentState) {
-      const res = await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, {
+      const res = await fetch(`${DB_URL}/promos/${key}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ active: !currentState })
@@ -230,7 +254,7 @@
 
     async function deletePromo(key) {
       if (!confirm("Delete this promo code?")) return;
-      const res = await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, { method: "DELETE" });
+      const res = await fetch(`${DB_URL}/promos/${key}.json`, { method: "DELETE" });
       if (res.ok) loadAdminPromos();
     }
 
@@ -239,7 +263,7 @@
       const container = document.getElementById("ordersList");
       container.innerHTML = "<p>Loading paid orders...</p>";
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/orders.json`);
+        const res = await fetch(`${DB_URL}/orders.json`);
         const data = await res.json();
         if (!res.ok || (data && data.error)) {
           container.innerHTML = "<div class='card'><p style='color:#DC2626;'>Database Permission Error: Set .read and .write to true in Firebase Rules.</p></div>";
@@ -260,7 +284,7 @@
         }
         renderFilteredOrders(allOrdersCache);
       } catch (err) {
-        container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
+        container.innerHTML = `<p style='color:red;'>Error loading orders: ${err.message}</p>`;
       }
     }
 
@@ -365,7 +389,7 @@
     }
 
     async function updateOrderStatus(firebaseKey, newStatus) {
-      await fetch(`${FIREBASE_DB_URL}/orders/${firebaseKey}.json`, {
+      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus })
@@ -377,7 +401,7 @@
 
     async function deleteOrder(firebaseKey) {
       if (!confirm("Delete this order record?")) return;
-      await fetch(`${FIREBASE_DB_URL}/orders/${firebaseKey}.json`, { method: "DELETE" });
+      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, { method: "DELETE" });
       allOrdersCache = allOrdersCache.filter(o => o.firebaseKey !== firebaseKey);
       renderFilteredOrders(allOrdersCache);
     }
@@ -385,15 +409,15 @@
     // ===== PRODUCT PRICE EDITOR =====
     async function loadProductsEditor() {
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/products.json`);
+        const res = await fetch(`${DB_URL}/products.json`);
         const data = await res.json();
         const list = Array.isArray(data) ? data : (data && typeof data === "object" && !data.error ? Object.values(data) : []);
         const validList = list.filter(p => p && p.category && p.name && p.weights);
-        if (validList.length > 0) products = validList;
+        if (validList.length > 0) adminProducts = validList;
       } catch (e) {}
 
       const editor = document.getElementById("productsEditor");
-      editor.innerHTML = products.map((p, idx) => `
+      editor.innerHTML = adminProducts.map((p, idx) => `
         <div class="prod-row">
           <img src="${p.image}" alt="${p.name}" />
           <div><strong>${p.name}</strong><div style="font-size:0.8rem; color:#6B5344;">${p.telugu || ""}</div></div>
@@ -406,21 +430,21 @@
     }
 
     async function saveProductsToCloud() {
-      products.forEach((p, idx) => {
+      adminProducts.forEach((p, idx) => {
         p.weights["250g"] = Number(document.getElementById(`p250-${idx}`).value);
         p.weights["500g"] = Number(document.getElementById(`p500-${idx}`).value);
         p.weights["1kg"] = Number(document.getElementById(`p1000-${idx}`).value);
       });
 
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/products.json`, {
+        const res = await fetch(`${DB_URL}/products.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(products)
+          body: JSON.stringify(adminProducts)
         });
         const result = await res.json();
         if (!res.ok || (result && result.error)) {
-          alert("Firebase Save Blocked! Please go to Firebase Console -> Realtime Database -> Rules and set .read: true, .write: true.");
+          alert("Firebase Save Blocked! Check Firebase Rules.");
           return;
         }
         alert("All product prices updated live on Priya Ruchulu!");
