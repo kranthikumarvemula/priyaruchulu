@@ -3,337 +3,245 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel | Priya Ruchulu</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Priya Ruchulu | Admin Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
-    :root { --primary: #8B1E1E; --accent: #D97706; --bg: #FFFBF5; --border: #EADBC8; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-    body { background: var(--bg); color: #261710; }
-    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-    .login-box {
-      background: #fff; padding: 32px; border-radius: 16px; border: 1px solid var(--border);
-      max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
-    }
-    .login-box h2 { color: var(--primary); margin-bottom: 8px; }
-    .login-box input {
-      width: 100%; padding: 12px; margin: 14px 0; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 1rem;
-    }
-    .btn {
-      background: var(--primary); color: #fff; border: none; padding: 12px 20px;
-      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem;
-    }
-    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 7px; }
+    body { background: #FFF8EE; color: #261710; }
+    .topbar { background: #8B1E1E; color: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar h1 { font-size: 1.2rem; }
+    .topbar a { color: #FDE8CD; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
+    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .login-box { max-width: 380px; margin: 80px auto; background: #FFF; padding: 28px; border-radius: 14px; border: 1px solid #EADBC8; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .login-box input { width: 100%; padding: 11px; margin: 14px 0; border: 1px solid #D6C3AE; border-radius: 8px; font-size: 1rem; text-align: center; }
+    .btn { background: #8B1E1E; color: #FFF; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
     .btn-green { background: #15803D; }
-    .btn-red { background: #B91C1C; }
-    header {
-      background: var(--primary); color: #fff; padding: 16px 24px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .container { max-width: 1150px; margin: 24px auto; padding: 0 16px; }
-    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    .tab-btn {
-      background: #fff; border: 1.5px solid var(--border); padding: 10px 18px;
-      border-radius: 50px; font-weight: 700; cursor: pointer;
-    }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px;
-      padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);
-    }
-    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-    input, select, textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
-    }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #FFF3E2; color: var(--primary); }
-    .price-inputs { display: flex; gap: 6px; }
-    .price-inputs input { width: 72px; padding: 6px; }
-    .status-badge {
-      padding: 4px 9px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;
-    }
-    .status-new { background: #FEF3C7; color: #B45309; }
-    .status-done { background: #DCFCE7; color: #15803D; }
-    .hidden { display: none; }
-    @media (max-width: 720px) {
-      table, thead, tbody, th, td, tr { display: block; }
-      th { display: none; }
-      td { border: none; padding: 6px 0; }
-      tr { border-bottom: 2px solid var(--border); padding: 12px 0; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border-radius: 8px; border: 1px solid #D6C3AE; background: #FFF; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #8B1E1E; color: #FFF; border-color: #8B1E1E; }
+    .card { background: #FFF; border: 1px solid #EADBC8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .prod-row { display: grid; grid-template-columns: 60px 1fr 120px 120px 120px auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #F3E8D8; }
+    .prod-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+    .prod-row input { width: 100%; padding: 7px; border: 1px solid #D6C3AE; border-radius: 6px; }
+    @media (max-width: 768px) {
+      .prod-row { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Login Screen -->
-  <div id="loginScreen" class="login-wrap">
-    <div class="login-box">
-      <i class="fa-solid fa-lock" style="font-size:2rem; color:#8B1E1E; margin-bottom:10px;"></i>
-      <h2>Priya Ruchulu Admin</h2>
-      <p style="font-size:0.88rem; color:#6B5B53;">Enter admin password to manage rates, items & orders</p>
-      <input type="password" id="adminPass" placeholder="Enter Password" onkeydown="if(event.key==='Enter') checkLogin()" />
-      <button class="btn" style="width:100%;" onclick="checkLogin()">Login to Dashboard</button>
-    </div>
+  <div class="topbar">
+    <h1><i class="fa-solid fa-jar"></i> Priya Ruchulu — Admin Panel</h1>
+    <a href="index.html"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Store</a>
   </div>
 
-  <!-- Admin Dashboard -->
-  <div id="dashboard" class="hidden">
-    <header>
-      <div>
-        <strong>Priya Ruchulu — Store Manager</strong>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <a href="index.html" target="_blank" style="color:#FFE8C8; text-decoration:none; font-size:0.88rem;">View Live Site ↗</a>
-        <button class="btn btn-sm" style="background:#5E1111;" onclick="logout()">Logout</button>
-      </div>
-    </header>
+  <!-- PIN Login Screen -->
+  <div id="loginScreen" class="login-box">
+    <h2>Admin Access</h2>
+    <p style="font-size:0.86rem; color:#6B5344; margin-top:4px;">Enter Admin PIN to manage Orders & Prices</p>
+    <input type="password" id="adminPin" placeholder="Enter PIN (Default: 1234)" onkeyup="if(event.key==='Enter') checkPin()" />
+    <button class="btn" style="width:100%;" onclick="checkPin()">Unlock Dashboard</button>
+  </div>
 
-    <div class="container">
-      <div id="dbWarning" class="card" style="background:#FEF2F2; border-color:#FECACA; color:#991B1B; display:none;">
-        <strong>Firebase Database URL Not Set:</strong> Open <code>script.js</code> on GitHub and paste your Firebase Realtime Database URL so changes sync live across all devices!
-      </div>
+  <!-- Main Admin Dashboard -->
+  <div id="dashboard" class="container" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabOrders" onclick="switchAdminTab('orders')"><i class="fa-solid fa-bag-shopping"></i> Customer Orders (Paid)</button>
+      <button class="tab-btn" id="tabProducts" onclick="switchAdminTab('products')"><i class="fa-solid fa-tags"></i> Manage Prices & Stock</button>
+    </div>
 
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchAdminTab('ordersTab', this)"><i class="fa-solid fa-receipt"></i> Customer Orders</button>
-        <button class="tab-btn" onclick="switchAdminTab('ratesTab', this)"><i class="fa-solid fa-tags"></i> Edit Rates & Items</button>
-        <button class="tab-btn" onclick="switchAdminTab('addTab', this)"><i class="fa-solid fa-plus-circle"></i> Add New Item</button>
+    <!-- Orders Tab -->
+    <div id="ordersSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2>Confirmed Online Orders</h2>
+        <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
       </div>
+      <div id="ordersList"></div>
+    </div>
 
-      <!-- 1. ORDERS TAB -->
-      <div id="ordersTab" class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3>Customer Orders</h3>
-          <button class="btn btn-sm" onclick="loadAdminData()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+    <!-- Products Price Editor Tab -->
+    <div id="productsSection" style="display:none;">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Edit Product Prices</h2>
+            <p style="font-size:0.85rem; color:#6B5344;">Update 250g, 500g, or 1kg prices and click Save All Prices.</p>
+          </div>
+          <button class="btn btn-green" onclick="saveProductsToCloud()"><i class="fa-solid fa-cloud-arrow-up"></i> Save All Prices</button>
         </div>
-        <div id="ordersContainer"><p style="margin-top:12px; color:#6B5B53;">Loading orders...</p></div>
-      </div>
-
-      <!-- 2. EDIT RATES TAB -->
-      <div id="ratesTab" class="card hidden">
-        <h3>Manage Product Rates (₹)</h3>
-        <p style="font-size:0.85rem; color:#6B5B53;">Change 250g, 500g, or 1kg prices and click <strong>Save</strong> to update immediately on website.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Item Name</th>
-              <th>Category</th>
-              <th>250g / 500g / 1kg Prices (₹)</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="adminProductList"></tbody>
-        </table>
-      </div>
-
-      <!-- 3. ADD NEW ITEM TAB -->
-      <div id="addTab" class="card hidden">
-        <h3>Add New Product to Store</h3>
-        <div class="grid-form">
-          <div>
-            <label>Category</label>
-            <select id="newCat">
-              <option value="veg">Veg Pickles</option>
-              <option value="nonveg">Non-Veg Pickles</option>
-              <option value="uggu">Childrens Uggu</option>
-              <option value="dryfruits">Dry Fruits</option>
-            </select>
-          </div>
-          <div>
-            <label>Item Name (English) *</label>
-            <input type="text" id="newName" placeholder="e.g., Gongura Pickle" />
-          </div>
-          <div>
-            <label>Telugu Name *</label>
-            <input type="text" id="newTelugu" placeholder="e.g., గోంగూర పచ్చడి" />
-          </div>
-          <div>
-            <label>Image Path or URL *</label>
-            <input type="text" id="newImage" placeholder="images/veg-gongura.jpg" />
-          </div>
-          <div>
-            <label>250g Price (₹) *</label>
-            <input type="number" id="newP250" placeholder="140" />
-          </div>
-          <div>
-            <label>500g Price (₹) *</label>
-            <input type="number" id="newP500" placeholder="260" />
-          </div>
-          <div>
-            <label>1kg Price (₹) *</label>
-            <input type="number" id="newP1000" placeholder="500" />
-          </div>
-        </div>
-        <div style="margin-top:12px;">
-          <label>Short Description</label>
-          <textarea id="newDesc" rows="2" placeholder="Authentic homemade Andhra style..."></textarea>
-        </div>
-        <button class="btn" style="margin-top:14px;" onclick="addNewProduct()">
-          <i class="fa-solid fa-plus"></i> Add Item to Website
-        </button>
+        <div id="productsEditor"></div>
       </div>
     </div>
   </div>
 
   <script src="script.js"></script>
   <script>
-    const ADMIN_PASSWORD = "priya2026"; // Change password anytime here
+    const ADMIN_PIN = "1234";
+    let allOrdersCache = [];
 
-    function checkLogin() {
-      const pass = document.getElementById("adminPass").value;
-      if (pass === ADMIN_PASSWORD) {
-        sessionStorage.setItem("pr_admin_logged", "true");
-        showDashboard();
+    function checkPin() {
+      const val = document.getElementById("adminPin").value.trim();
+      if (val === ADMIN_PIN) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        loadOrders();
+        loadProductsEditor();
       } else {
-        alert("Incorrect password!");
+        alert("Incorrect PIN! Default PIN is 1234.");
       }
     }
 
-    function logout() {
-      sessionStorage.removeItem("pr_admin_logged");
-      location.reload();
+    function switchAdminTab(tab) {
+      document.getElementById("tabOrders").classList.toggle("active", tab === "orders");
+      document.getElementById("tabProducts").classList.toggle("active", tab === "products");
+      document.getElementById("ordersSection").style.display = tab === "orders" ? "block" : "none";
+      document.getElementById("productsSection").style.display = tab === "products" ? "block" : "none";
     }
 
-    function showDashboard() {
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("dashboard").classList.remove("hidden");
-      if (!FIREBASE_DB_URL) {
-        document.getElementById("dbWarning").style.display = "block";
+    // ===== CUSTOMER ORDERS & 3-STAGE TRACKING =====
+    async function loadOrders() {
+      const container = document.getElementById("ordersList");
+      container.innerHTML = "<p>Loading paid orders...</p>";
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/orders.json`);
+        const data = await res.json();
+        if (!data) {
+          container.innerHTML = "<div class='card'><p>No confirmed online orders yet.</p></div>";
+          return;
+        }
+        allOrdersCache = Object.entries(data).map(([key, val]) => ({ firebaseKey: key, ...val })).reverse();
+        renderFilteredOrders(allOrdersCache);
+      } catch (err) {
+        container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
       }
-      loadAdminData();
     }
 
-    function switchAdminTab(tabId, btn) {
-      ["ordersTab", "ratesTab", "addTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById(tabId).classList.remove("hidden");
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
+    function searchOrdersById() {
+      const q = document.getElementById("orderSearchInput").value.trim().toLowerCase();
+      const filtered = allOrdersCache.filter(o =>
+        (o.orderId || "").toLowerCase().includes(q) ||
+        (o.customerName || "").toLowerCase().includes(q) ||
+        (o.customerPhone || "").includes(q)
+      );
+      renderFilteredOrders(filtered);
     }
 
-    async function loadAdminData() {
-      await syncProductsFromCloud();
-      renderAdminProducts();
-      await renderAdminOrders();
+    function getWhatsAppTrackingLink(order, status) {
+      let phone = (order.customerPhone || "").replace(/\D/g, "");
+      if (phone.length === 10) phone = "91" + phone;
+      const oid = order.orderId || order.firebaseKey.slice(-6).toUpperCase();
+
+      let msg = "";
+      if (status === "Order Confirmed") {
+        msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order (*${oid}*) confirm ayindi ✅.\nTotal Paid: ₹${order.total}\nMemu fresh ga pack chesi dispatch chesinappudu update istamu.`;
+      } else if (status === "Order Shipped") {
+        msg = `Good news ${order.customerName}! 🚚\nMee *Priya Ruchulu* Order (*${oid}*) ship/dispatch ayindi 📦.\nAddress: ${order.customerAddress}\nTwaralone mee intiki cherutundi!`;
+      } else if (status === "Delivered & Feedback") {
+        msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order (*${oid}*) deliver ayindi ani aashistunnamu.\nMaa pickles & homemade items taste ela unnayo mee valuable feedback share cheyandi ⭐. Thank you!`;
+      }
+      return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
     }
 
-    function renderAdminProducts() {
-      const tbody = document.getElementById("adminProductList");
-      tbody.innerHTML = PRODUCTS.map((p, idx) => `
-        <tr>
-          <td><strong>${p.name}</strong><br><small style="color:#D97706;">${p.telugu}</small></td>
-          <td>${p.category.toUpperCase()}</td>
-          <td>
-            <div class="price-inputs">
-              <input type="number" id="p250-${idx}" value="${p.variants[0].price}" title="250g" />
-              <input type="number" id="p500-${idx}" value="${p.variants[1].price}" title="500g" />
-              <input type="number" id="p1000-${idx}" value="${p.variants[2].price}" title="1kg" />
+    function renderFilteredOrders(orders) {
+      const container = document.getElementById("ordersList");
+      if (orders.length === 0) {
+        container.innerHTML = "<div class='card'><p>No matching orders found.</p></div>";
+        return;
+      }
+
+      container.innerHTML = `
+        <div style="margin-bottom:14px;">
+          <input type="text" id="orderSearchInput" onkeyup="searchOrdersById()" placeholder="Search by Order ID (e.g. PR-482910), Name, or Phone..." style="width:100%; max-width:440px; padding:10px 12px; border:1px solid #D6C3AE; border-radius:8px; background:#FFF;" />
+        </div>
+      ` + orders.map(o => {
+        const oid = o.orderId || o.firebaseKey.slice(-6).toUpperCase();
+        const currentStatus = o.status || "Order Confirmed";
+        const itemsHtml = (o.items || []).map(i => `<li>${i.name} (${i.weight}) x ${i.qty} = ₹${i.lineTotal}</li>`).join("");
+        const waLink = getWhatsAppTrackingLink(o, currentStatus);
+
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:1px solid #F3E8D8; padding-bottom:10px; margin-bottom:10px;">
+              <div>
+                <span style="background:#8B1E1E; color:#FFF; padding:3px 9px; border-radius:6px; font-weight:700; font-size:0.85rem;">${oid}</span>
+                <strong style="margin-left:8px; font-size:1rem;">${o.customerName}</strong>
+                <span style="color:#6B5344; font-size:0.85rem;">(${o.customerPhone})</span>
+              </div>
+              <div style="font-size:0.82rem; color:#6B5344;">${o.createdAt || ""}</div>
             </div>
-          </td>
-          <td style="display:flex; gap:6px;">
-            <button class="btn btn-sm btn-green" onclick="saveProductPrice(${idx})">Save</button>
-            <button class="btn btn-sm btn-red" onclick="deleteProduct(${idx})"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>
+
+            <p style="font-size:0.88rem; margin-bottom:8px;"><strong>Address:</strong> ${o.customerAddress}</p>
+            <ul style="font-size:0.86rem; margin:0 0 10px 18px; color:#3D2B22;">${itemsHtml}</ul>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#FFF8EE; padding:10px 12px; border-radius:8px;">
+              <div style="font-size:0.9rem;">
+                <strong>Paid: ₹${o.total}</strong> <span style="color:#15803D; font-size:0.8rem;">(${o.paymentId || "Online Paid"})</span>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <select onchange="updateOrderStatus('${o.firebaseKey}', this.value)" style="padding:7px 10px; border-radius:6px; border:1px solid #D97706; font-weight:600; background:#FFF;">
+                  <option value="Order Confirmed" ${currentStatus === "Order Confirmed" ? "selected" : ""}>1. Order Confirmed</option>
+                  <option value="Order Shipped" ${currentStatus === "Order Shipped" ? "selected" : ""}>2. Order Shipped</option>
+                  <option value="Delivered & Feedback" ${currentStatus === "Delivered & Feedback" ? "selected" : ""}>3. Delivered & Feedback</option>
+                </select>
+
+                <a href="${waLink}" target="_blank" style="background:#16A34A; color:#FFF; text-decoration:none; padding:7px 12px; border-radius:6px; font-size:0.83rem; font-weight:600;">
+                  <i class="fa-brands fa-whatsapp"></i> Send ${currentStatus} Msg
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function updateOrderStatus(firebaseKey, newStatus) {
+      await fetch(`${FIREBASE_DB_URL}/orders/${firebaseKey}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+      const idx = allOrdersCache.findIndex(o => o.firebaseKey === firebaseKey);
+      if (idx !== -1) allOrdersCache[idx].status = newStatus;
+      renderFilteredOrders(allOrdersCache);
+    }
+
+    // ===== PRODUCT PRICE EDITOR =====
+    async function loadProductsEditor() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/products.json`);
+        const data = await res.json();
+        if (data && Array.isArray(data) && data.length > 0) products = data;
+      } catch (e) {}
+
+      const editor = document.getElementById("productsEditor");
+      editor.innerHTML = products.map((p, idx) => `
+        <div class="prod-row">
+          <img src="${p.image}" alt="${p.name}" />
+          <div><strong>${p.name}</strong><div style="font-size:0.8rem; color:#6B5344;">${p.telugu || ""}</div></div>
+          <div><label style="font-size:0.75rem;">250g (₹)</label><input type="number" id="p250-${idx}" value="${p.weights['250g'] || 0}" /></div>
+          <div><label style="font-size:0.75rem;">500g (₹)</label><input type="number" id="p500-${idx}" value="${p.weights['500g'] || 0}" /></div>
+          <div><label style="font-size:0.75rem;">1kg (₹)</label><input type="number" id="p1000-${idx}" value="${p.weights['1kg'] || 0}" /></div>
+          <span style="font-size:0.78rem; color:#15803D; font-weight:600;">${p.category.toUpperCase()}</span>
+        </div>
       `).join("");
     }
 
-    async function saveProductPrice(idx) {
-      PRODUCTS[idx].variants[0].price = Number(document.getElementById(`p250-${idx}`).value);
-      PRODUCTS[idx].variants[1].price = Number(document.getElementById(`p500-${idx}`).value);
-      PRODUCTS[idx].variants[2].price = Number(document.getElementById(`p1000-${idx}`).value);
-      await saveProductsToCloud();
-      alert(`Updated prices for ${PRODUCTS[idx].name}!`);
-    }
-
-    async function deleteProduct(idx) {
-      if (!confirm(`Delete ${PRODUCTS[idx].name}?`)) return;
-      PRODUCTS.splice(idx, 1);
-      await saveProductsToCloud();
-      renderAdminProducts();
-    }
-
-    async function addNewProduct() {
-      const name = document.getElementById("newName").value.trim();
-      const telugu = document.getElementById("newTelugu").value.trim();
-      const image = document.getElementById("newImage").value.trim() || "images/veg-mango.jpg";
-      const p250 = Number(document.getElementById("newP250").value);
-      const p500 = Number(document.getElementById("newP500").value);
-      const p1000 = Number(document.getElementById("newP1000").value);
-      const desc = document.getElementById("newDesc").value.trim() || "Authentic homemade Andhra delicacy.";
-      const category = document.getElementById("newCat").value;
-
-      if (!name || !p250 || !p500 || !p1000) {
-        alert("Please fill Item Name and all 3 prices!");
-        return;
-      }
-
-      PRODUCTS.push({
-        id: "item-" + Date.now(),
-        category,
-        name,
-        telugu,
-        desc,
-        image,
-        variants: [
-          { weight: "250g", price: p250 },
-          { weight: "500g", price: p500 },
-          { weight: "1kg", price: p1000 }
-        ]
+    async function saveProductsToCloud() {
+      products.forEach((p, idx) => {
+        p.weights["250g"] = Number(document.getElementById(`p250-${idx}`).value);
+        p.weights["500g"] = Number(document.getElementById(`p500-${idx}`).value);
+        p.weights["1kg"] = Number(document.getElementById(`p1000-${idx}`).value);
       });
 
-      await saveProductsToCloud();
-      alert(`${name} added to live website!`);
-      renderAdminProducts();
-    }
-
-    async function renderAdminOrders() {
-      const container = document.getElementById("ordersContainer");
-      const orders = await fetchOrdersFromCloud();
-      if (!orders || orders.length === 0) {
-        container.innerHTML = "<p style='margin-top:12px; color:#6B5B53;'>No orders received yet.</p>";
-        return;
-      }
-      container.innerHTML = `
-        <table>
-          <thead>
-            <tr>
-              <th>Date & Time</th>
-              <th>Customer</th>
-              <th>Items Ordered</th>
-              <th>Total & Payment</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${orders.map(o => `
-              <tr>
-                <td><small>${o.date}</small></td>
-                <td><strong>${o.name}</strong><br>${o.phone}<br><small>${o.address}</small></td>
-                <td>${o.items}</td>
-                <td><strong>₹${o.total}</strong><br><small>${o.paymentMode}</small></td>
-                <td>
-                  <span class="status-badge ${o.status === 'Delivered' ? 'status-done' : 'status-new'}">${o.status}</span><br>
-                  ${o.status !== 'Delivered' ? `<button class="btn btn-sm btn-green" style="margin-top:6px;" onclick="markDelivered('${o.id}')">Mark Delivered</button>` : ''}
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    async function markDelivered(orderId) {
-      if (!FIREBASE_DB_URL) return;
-      await fetch(`${FIREBASE_DB_URL}/orders/${orderId}.json`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "Delivered" })
+      await fetch(`${FIREBASE_DB_URL}/products.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(products)
       });
-      renderAdminOrders();
-    }
-
-    if (sessionStorage.getItem("pr_admin_logged") === "true") {
-      showDashboard();
+      alert("All product prices updated live on Priya Ruchulu!");
     }
   </script>
 </body>
