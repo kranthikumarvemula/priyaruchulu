@@ -1,5 +1,5 @@
 // ===== CONFIGURATION =====
-const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj"; // Mee rzp_live_... Key Id ikkada paste cheyandi
+const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
 const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.firebaseio.com";
 const WHATSAPP_NUMBER = "917993745484";
 const FREE_SHIPPING_LIMIT = 999;
@@ -29,12 +29,12 @@ const DEFAULT_PRODUCTS = [
 
   // Dry Fruits (7)
   { id: "df-1", category: "dryfruits", badge: "A-Grade", name: "California Almonds (Badam)", telugu: "బాదం పప్పు", desc: "Crunchy, jumbo-sized premium California almonds packed fresh for daily immunity and brain health.", image: "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=600&q=80", weights: { "250g": 240, "500g": 460, "1kg": 900 } },
-  { id: "df-2", category: "dryfruits", badge: "A-Grade", name: "Whole Cashews (Jeedipappu W240)", telugu: "జీడిపప్పు", desc: "Creamy, whole W240 grade Palasa/Goa cashews—ideal for snacking, sweets, and rich gravies.", image: "https://images.unsplash.com/photo-1536591375667-f360662a421e?auto=format&fit=crop&w=600&q=80", weights: { "250g": 250, "500g": 480, "1kg": 940 } },
-  { id: "df-3", category: "dryfruits", badge: "A-Grade", name: "Roasted & Salted Pistachios (Pista)", telugu: "పిస్తా పప్పు", desc: "Naturally opened Iranian green pistachios lightly roasted for a crisp, heart-healthy snack.", image: "https://images.unsplash.com/photo-1525351484163-7529414342d8?auto=format&fit=crop&w=600&q=80", weights: { "250g": 310, "500g": 600, "1kg": 1160 } },
-  { id: "df-4", category: "dryfruits", badge: "A-Grade", name: "Kashmiri Walnut Kernels (Akhrot)", telugu: "వాల్‌నట్స్", desc: "Light-amber, omega-3 rich Kashmiri walnut halves with zero bitterness and fresh crunch.", image: "https://images.unsplash.com/photo-1563412885-139e4045ec52?auto=format&fit=crop&w=600&q=80", weights: { "250g": 320, "500g": 620, "1kg": 1200 } },
-  { id: "df-5", category: "dryfruits", badge: "A-Grade", name: "Golden Seedless Raisins (Kismis)", telugu: "ఎండు ద్రాక్ష", desc: "Sweet, plump sun-dried green-gold raisins packed with natural iron and antioxidants.", image: "https://images.unsplash.com/photo-1596591606975-97ee5cef3a1e?auto=format&fit=crop&w=600&q=80", weights: { "250g": 120, "500g": 230, "1kg": 440 } },
-  { id: "df-6", category: "dryfruits", badge: "A-Grade", name: "Afghan Dried Figs (Anjeer)", telugu: "అంజీర్", desc: "Soft, fiber-rich Afghan anjeer rings naturally dried without added sugar or sulphur.", image: "https://images.unsplash.com/photo-1601379327928-bedfaf9da2d0?auto=format&fit=crop&w=600&q=80", weights: { "250g": 340, "500g": 660, "1kg": 1280 } },
-  { id: "df-7", category: "dryfruits", badge: "A-Grade", name: "Soft Kimia Dates (Khajoor)", telugu: "ఖర్జూరం", desc: "Melt-in-mouth dark Kimia dates naturally sweet and loaded with instant energy and minerals.", image: "https://images.unsplash.com/photo-1593005510329-8a4035a7238f?auto=format&fit=crop&w=600&q=80", weights: { "250g": 140, "500g": 260, "1kg": 500 } }
+  { id: "df-2", category: "dryfruits", badge: "A-Grade", name: "Whole Cashews (Jeedipappu W240)", telugu: "జీడిపప్పు", desc: "Creamy, whole W240 grade Palasa/Goa cashews—ideal for snacking, sweets, and rich gravies.", image: "images/dryfruits-cashews.png", weights: { "250g": 250, "500g": 480, "1kg": 940 } },
+  { id: "df-3", category: "dryfruits", badge: "A-Grade", name: "Roasted & Salted Pistachios (Pista)", telugu: "పిస్తా పప్పు", desc: "Naturally opened Iranian green pistachios lightly roasted for a crisp, heart-healthy snack.", image: "images/dryfruits-pista.png", weights: { "250g": 310, "500g": 600, "1kg": 1160 } },
+  { id: "df-4", category: "dryfruits", badge: "A-Grade", name: "Kashmiri Walnut Kernels (Akhrot)", telugu: "వాల్‌నట్స్", desc: "Light-amber, omega-3 rich Kashmiri walnut halves with zero bitterness and fresh crunch.", image: "images/dryfruits-walnuts.png", weights: { "250g": 320, "500g": 620, "1kg": 1200 } },
+  { id: "df-5", category: "dryfruits", badge: "A-Grade", name: "Golden Seedless Raisins (Kismis)", telugu: "ఎండు ద్రాక్ష", desc: "Sweet, plump sun-dried green-gold raisins packed with natural iron and antioxidants.", image: "images/dryfruits-raisins.png", weights: { "250g": 120, "500g": 230, "1kg": 440 } },
+  { id: "df-6", category: "dryfruits", badge: "A-Grade", name: "Afghan Dried Figs (Anjeer)", telugu: "అంజీర్", desc: "Soft, fiber-rich Afghan anjeer rings naturally dried without added sugar or sulphur.", image: "images/dryfruits-anjeer.png", weights: { "250g": 340, "500g": 660, "1kg": 1280 } },
+  { id: "df-7", category: "dryfruits", badge: "A-Grade", name: "Soft Kimia Dates (Khajoor)", telugu: "ఖర్జూరం", desc: "Melt-in-mouth dark Kimia dates naturally sweet and loaded with instant energy and minerals.", image: "images/dryfruits-dates.png", weights: { "250g": 140, "500g": 260, "1kg": 500 } }
 ];
 
 const CATEGORY_META = {
