@@ -353,6 +353,9 @@
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
+  <!-- Hidden Iframe for Direct Fast2SMS HTTP GET Trigger -->
+  <iframe name="smsHiddenFrame" id="smsHiddenFrame" style="display:none; width:0; height:0; border:0;"></iframe>
+
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
@@ -809,7 +812,7 @@
       if (hash === "#policy-shipping") openPolicy("shipping");
     }
 
-    // ===== ORDER ID (1XXXXC), FAST2SMS AUTO SMS (MULTI-CHANNEL GET) & PDF INVOICE =====
+    // ===== ORDER ID (1XXXXC), FAST2SMS HIDDEN FORM NAVIGATION & PDF INVOICE =====
     function generateOrderId() {
       const fourDigits = Math.floor(1000 + Math.random() * 9000);
       return `1${fourDigits}C`;
@@ -824,19 +827,34 @@
       if (clean10Digit.length !== 10) return false;
 
       const smsText = getOrderSmsMessage(orderId);
-      const apiUrl = `https://www.fast2sms.com/dev/bulkV2?authorization=${encodeURIComponent(FAST2SMS_API_KEY)}&route=q&message=${encodeURIComponent(smsText)}&language=english&flash=0&numbers=${clean10Digit}`;
 
-      // Channel 1: Direct Image Pixel GET (bypasses browser CORS/Origin block completely)
-      try {
-        const img = new Image();
-        img.src = apiUrl + "&_t=" + Date.now();
-      } catch (e) {}
+      // Submit hidden GET form into hidden iframe (mimics direct browser address bar visit)
+      const form = document.createElement("form");
+      form.method = "GET";
+      form.action = "https://www.fast2sms.com/dev/bulkV2";
+      form.target = "smsHiddenFrame";
+      form.style.display = "none";
 
-      // Channel 2: Fetch no-cors GET backup
-      try {
-        fetch(apiUrl, { method: "GET", mode: "no-cors", keepalive: true }).catch(() => {});
-      } catch (e) {}
+      const params = {
+        authorization: FAST2SMS_API_KEY,
+        route: "q",
+        message: smsText,
+        language: "english",
+        flash: "0",
+        numbers: clean10Digit
+      };
 
+      Object.entries(params).forEach(([key, val]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = val;
+        form.appendChild(input);
+      });
+
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(() => form.remove(), 3000);
       return true;
     }
 
