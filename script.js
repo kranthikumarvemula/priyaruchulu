@@ -45,6 +45,8 @@ const CATEGORY_META = {
 };
 
 let products = [...DEFAULT_PRODUCTS];
+let promoCodesList = [];
+let appliedPromo = null;
 let activeCategory = "all";
 let cart = JSON.parse(localStorage.getItem("priya_ruchulu_cart") || "[]");
 
@@ -55,6 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCatalog();
   renderCart();
   syncProductsFromCloud();
+  syncPromosFromCloud();
   handleUrlHash();
 });
 
@@ -70,6 +73,20 @@ async function syncProductsFromCloud() {
     }
   } catch (err) {
     console.log("Using built-in catalog");
+  }
+}
+
+async function syncPromosFromCloud() {
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
+    const data = await res.json();
+    if (data && typeof data === "object" && !data.error) {
+      promoCodesList = Object.entries(data)
+        .filter(([k, v]) => v && v.code && v.active !== false)
+        .map(([k, v]) => ({ firebaseKey: k, ...v }));
+    }
+  } catch (err) {
+    console.log("Promo sync skipped");
   }
 }
 
@@ -184,7 +201,7 @@ function toggleMenu() {
   document.getElementById("navLinks")?.classList.toggle("open");
 }
 
-// ===== CART FUNCTIONS =====
+// ===== CART & PROMO CODE FUNCTIONS =====
 function addToCart(id) {
   const product = products.find(p => p.id === id);
   if (!product) return;
@@ -214,6 +231,83 @@ function saveCart() {
   localStorage.setItem("priya_ruchulu_cart", JSON.stringify(cart));
 }
 
+async function applyPromoCode() {
+  const inputEl = document.getElementById("promoCodeInput");
+  const msgEl = document.getElementById("promoMessage");
+  const code = (inputEl?.value || "").trim().toUpperCase();
+
+  if (!code) {
+    msgEl.style.color = "#DC2626";
+    msgEl.textContent = "Please enter a promo code.";
+    return;
+  }
+
+  await syncPromosFromCloud();
+  const found = promoCodesList.find(p => p.code.toUpperCase() === code && p.active !== false);
+
+  if (!found) {
+    appliedPromo = null;
+    msgEl.style.color = "#DC2626";
+    msgEl.textContent = "Invalid or expired promo code.";
+    renderCart();
+    return;
+  }
+
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const minAmt = Number(found.minAmount || 0);
+
+  if (subtotal < minAmt) {
+    appliedPromo = null;
+    msgEl.style.color = "#DC2626";
+    msgEl.textContent = `Minimum purchase of ₹${minAmt} required for code ${found.code}.`;
+    renderCart();
+    return;
+  }
+
+  appliedPromo = found;
+  msgEl.style.color = "#15803D";
+  msgEl.textContent = `Promo ${found.code} applied! (${found.discountPercent}% OFF)`;
+  document.getElementById("removePromoBtn").style.display = "inline-block";
+  renderCart();
+}
+
+function removePromoCode() {
+  appliedPromo = null;
+  const inputEl = document.getElementById("promoCodeInput");
+  const msgEl = document.getElementById("promoMessage");
+  const remBtn = document.getElementById("removePromoBtn");
+  if (inputEl) inputEl.value = "";
+  if (msgEl) msgEl.textContent = "";
+  if (remBtn) remBtn.style.display = "none";
+  renderCart();
+}
+
+function calculateCartTotals() {
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  let discount = 0;
+
+  if (appliedPromo) {
+    const minAmt = Number(appliedPromo.minAmount || 0);
+    if (subtotal >= minAmt) {
+      discount = Math.round((subtotal * Number(appliedPromo.discountPercent || 0)) / 100);
+    } else {
+      appliedPromo = null;
+      const msgEl = document.getElementById("promoMessage");
+      const remBtn = document.getElementById("removePromoBtn");
+      if (msgEl) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = `Promo removed: minimum ₹${minAmt} order required.`;
+      }
+      if (remBtn) remBtn.style.display = "none";
+    }
+  }
+
+  const afterDiscount = Math.max(0, subtotal - discount);
+  const shipping = afterDiscount >= FREE_SHIPPING_LIMIT || subtotal === 0 ? 0 : SHIPPING_CHARGE;
+  const total = afterDiscount + shipping;
+  return { subtotal, discount, shipping, total };
+}
+
 function renderCart() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
   const countEl = document.getElementById("cartCount");
@@ -225,17 +319,17 @@ function renderCart() {
   if (!container) return;
 
   if (cart.length === 0) {
+    appliedPromo = null;
     container.innerHTML = `<p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>`;
     document.getElementById("cartSubtotal").textContent = "₹0";
+    document.getElementById("discountRow").style.display = "none";
     document.getElementById("cartShipping").textContent = "Free";
     document.getElementById("cartTotal").textContent = "₹0";
     return;
   }
 
-  let subtotal = 0;
   container.innerHTML = cart.map((item, idx) => {
     const lineTotal = item.price * item.qty;
-    subtotal += lineTotal;
     return `
       <div class="cart-item">
         <img src="${item.image}" alt="${item.name}" />
@@ -253,9 +347,18 @@ function renderCart() {
     `;
   }).join("");
 
-  const shipping = subtotal >= FREE_SHIPPING_LIMIT ? 0 : SHIPPING_CHARGE;
-  const total = subtotal + shipping;
+  const { subtotal, discount, shipping, total } = calculateCartTotals();
   document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;
+
+  const discountRow = document.getElementById("discountRow");
+  if (discount > 0 && appliedPromo) {
+    discountRow.style.display = "flex";
+    document.getElementById("discountLabel").textContent = `Promo (${appliedPromo.code} - ${appliedPromo.discountPercent}%):`;
+    document.getElementById("cartDiscount").textContent = `-₹${discount}`;
+  } else {
+    discountRow.style.display = "none";
+  }
+
   document.getElementById("cartShipping").textContent = shipping === 0 ? "FREE" : `₹${shipping}`;
   document.getElementById("cartTotal").textContent = `₹${total}`;
 }
@@ -346,10 +449,10 @@ function handleUrlHash() {
   if (hash === "#policy-shipping") openPolicy("shipping");
 }
 
-// ===== ORDER ID, RAZORPAY & CONFIRMATION POPUP =====
+// ===== ORDER ID (1XXXXC), RAZORPAY & ONLY SMS CONFIRMATION =====
 function generateOrderId() {
-  const rand = Math.floor(100000 + Math.random() * 900000);
-  return `PR-${rand}`;
+  const fourDigits = Math.floor(1000 + Math.random() * 9000);
+  return `1${fourDigits}C`;
 }
 
 function buildOrderSummary(orderId) {
@@ -366,13 +469,11 @@ function buildOrderSummary(orderId) {
     return null;
   }
 
-  let subtotal = 0;
   const itemsList = [];
-  let orderLines = `*Order ID:* ${orderId}\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items Ordered:*\n`;
+  let orderLines = `*Order Id :* ${orderId}\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items Ordered:*\n`;
 
   cart.forEach((item, idx) => {
     const lineTotal = item.price * item.qty;
-    subtotal += lineTotal;
     itemsList.push({
       name: item.name,
       weight: item.weight,
@@ -383,11 +484,14 @@ function buildOrderSummary(orderId) {
     orderLines += `${idx + 1}. ${item.name} (${item.weight}) x ${item.qty} = ₹${lineTotal}\n`;
   });
 
-  const shipping = subtotal >= FREE_SHIPPING_LIMIT ? 0 : SHIPPING_CHARGE;
-  const total = subtotal + shipping;
-  orderLines += `\n*Subtotal:* ₹${subtotal}\n*Shipping:* ${shipping === 0 ? "FREE" : "₹" + shipping}\n*Total Paid:* ₹${total}`;
+  const { subtotal, discount, shipping, total } = calculateCartTotals();
+  const promoUsed = appliedPromo ? `${appliedPromo.code} (${appliedPromo.discountPercent}% OFF)` : "None";
 
-  return { name, phone, address, subtotal, shipping, total, itemsList, orderText: orderLines };
+  orderLines += `\n*Subtotal:* ₹${subtotal}`;
+  if (discount > 0) orderLines += `\n*Promo Discount (${promoUsed}):* -₹${discount}`;
+  orderLines += `\n*Shipping:* ${shipping === 0 ? "FREE" : "₹" + shipping}\n*Total Paid:* ₹${total}`;
+
+  return { name, phone, address, subtotal, discount, promoUsed, shipping, total, itemsList, orderText: orderLines };
 }
 
 async function saveOrderToCloud(orderId, summary, paymentId) {
@@ -399,6 +503,8 @@ async function saveOrderToCloud(orderId, summary, paymentId) {
       customerAddress: summary.address,
       items: summary.itemsList,
       subtotal: summary.subtotal,
+      discount: summary.discount,
+      promoUsed: summary.promoUsed,
       shipping: summary.shipping,
       total: summary.total,
       paymentMethod: "Razorpay Online",
@@ -420,8 +526,8 @@ function showOrderSuccessPopup(orderId, summary, paymentId) {
   let cleanPhone = summary.phone.replace(/\D/g, "");
   if (cleanPhone.length === 10) cleanPhone = "91" + cleanPhone;
 
-  const custMsg = `Namaskaram ${summary.name}! 🙏\n\nMee *Priya Ruchulu* order confirm ayindi! ✅\n\n*Order ID:* ${orderId}\n*Total Paid:* ₹${summary.total}\n*Payment ID:* ${paymentId}\n*Status:* Order Confirmed\n\nMemu mee fresh batch pack chesi dispatch chesinappudu tracking details pamputhamu. Thank you! 🌶️🫙`;
-  const ownerMsg = `🔔 *NEW PAID ORDER (${orderId})*\n\n${summary.orderText}\n*Payment ID:* ${paymentId}`;
+  // Option 1: Exact SMS format requested
+  const smsText = `Order Id : ${orderId} is confirmed please wait further updates. issues- info@priyaruchulu`;
 
   const modal = document.getElementById("productModal");
   const content = document.getElementById("modalContent");
@@ -434,24 +540,27 @@ function showOrderSuccessPopup(orderId, summary, paymentId) {
         <i class="fa-solid fa-circle-check"></i>
       </div>
       <h2 style="color:#15803D; margin-bottom:6px;">Order Confirmed!</h2>
-      <p style="color:#4A382E; font-size:0.92rem; margin-bottom:14px;">Thank you <strong>${summary.name}</strong>! Your payment is successful.</p>
+      <p style="color:#4A382E; font-size:0.92rem; margin-bottom:14px;">Thank you <strong>${summary.name}</strong>! Your Order Id is generated.</p>
       <div style="background:#FFF8EE; border:1px dashed #D97706; border-radius:10px; padding:12px; margin-bottom:16px; text-align:left; font-size:0.88rem; line-height:1.6;">
-        <div><strong>Order ID:</strong> <span style="color:#8B1E1E; font-size:1rem;">${orderId}</span></div>
+        <div><strong>Order Id :</strong> <span style="color:#8B1E1E; font-size:1.08rem;">${orderId}</span></div>
+        <div><strong>Customer Phone:</strong> ${summary.phone}</div>
         <div><strong>Amount Paid:</strong> ₹${summary.total}</div>
         <div><strong>Payment ID:</strong> ${paymentId}</div>
-        <div><strong>Status:</strong> Order Confirmed</div>
+        <div><strong>Status:</strong> 1. Order Confirmed</div>
       </div>
       <div style="display:grid; gap:8px;">
-        <a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent(custMsg)}" target="_blank" class="btn btn-primary" style="justify-content:center;">
-          <i class="fa-brands fa-whatsapp"></i> Get Order Confirmation on WhatsApp
-        </a>
-        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(ownerMsg)}" target="_blank" class="btn btn-outline" style="justify-content:center;">
-          <i class="fa-solid fa-paper-plane"></i> Notify Priya Ruchulu Kitchen
+        <a href="sms:+${cleanPhone}?body=${encodeURIComponent(smsText)}" class="btn btn-primary" style="justify-content:center;">
+          <i class="fa-solid fa-comment-sms"></i> Send Order Id SMS (${orderId})
         </a>
       </div>
     </div>
   `;
   modal.style.display = "flex";
+
+  // Payment success avvagane automatic ga SMS app trigger chestundi (Only SMS)
+  setTimeout(() => {
+    window.location.href = `sms:+${cleanPhone}?body=${encodeURIComponent(smsText)}`;
+  }, 500);
 }
 
 function payWithRazorpay() {
@@ -464,24 +573,30 @@ function payWithRazorpay() {
     return;
   }
 
+  let cleanPhone = summary.phone.replace(/\D/g, "");
+  if (cleanPhone.length === 10) cleanPhone = "+91" + cleanPhone;
+
   const options = {
     key: RAZORPAY_KEY_ID,
     amount: summary.total * 100,
     currency: "INR",
     name: "Priya Ruchulu",
-    description: `Order ${orderId} - Homemade Delicacies`,
+    description: `Order Id : ${orderId}`,
     prefill: {
       name: summary.name,
-      contact: summary.phone
+      contact: cleanPhone
     },
     notes: {
       order_id: orderId,
+      customer_name: summary.name,
+      promo_used: summary.promoUsed,
       address: summary.address
     },
     theme: { color: "#8B1E1E" },
     handler: async function (response) {
       await saveOrderToCloud(orderId, summary, response.razorpay_payment_id);
       cart = [];
+      removePromoCode();
       saveCart();
       renderCart();
       toggleCart(false);
