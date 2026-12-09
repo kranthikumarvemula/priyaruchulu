@@ -50,6 +50,8 @@ let cart = JSON.parse(localStorage.getItem("priya_ruchulu_cart") || "[]");
 
 // ===== INITIALIZE STOREFRONT =====
 document.addEventListener("DOMContentLoaded", () => {
+  const searchEl = document.getElementById("searchInput");
+  if (searchEl) searchEl.value = "";
   renderCatalog();
   renderCart();
   syncProductsFromCloud();
@@ -60,11 +62,10 @@ async function syncProductsFromCloud() {
   try {
     const res = await fetch(`${FIREBASE_DB_URL}/products.json`);
     const data = await res.json();
-    if (data && Array.isArray(data) && data.length > 0) {
-      products = data;
-      renderCatalog();
-    } else if (data && typeof data === "object") {
-      products = Object.values(data);
+    const list = Array.isArray(data) ? data : (data && typeof data === "object" ? Object.values(data) : []);
+    const validList = list.filter(p => p && p.category && p.name && p.weights);
+    if (validList.length > 0) {
+      products = validList;
       renderCatalog();
     }
   } catch (err) {
@@ -84,7 +85,7 @@ function renderCatalog() {
   categoriesToShow.forEach(cat => {
     const catItems = products.filter(p => {
       const matchCat = p.category === cat;
-      const matchSearch = !searchVal || p.name.toLowerCase().includes(searchVal) || (p.telugu && p.telugu.includes(searchVal)) || p.desc.toLowerCase().includes(searchVal);
+      const matchSearch = !searchVal || p.name.toLowerCase().includes(searchVal) || (p.telugu && p.telugu.includes(searchVal)) || (p.desc && p.desc.toLowerCase().includes(searchVal));
       return matchCat && matchSearch;
     });
 
@@ -215,10 +216,14 @@ function saveCart() {
 
 function renderCart() {
   const count = cart.reduce((sum, item) => sum + item.qty, 0);
-  document.getElementById("cartCount").textContent = count;
-  document.getElementById("drawerCount").textContent = count;
+  const countEl = document.getElementById("cartCount");
+  const drawerCountEl = document.getElementById("drawerCount");
+  if (countEl) countEl.textContent = count;
+  if (drawerCountEl) drawerCountEl.textContent = count;
 
   const container = document.getElementById("cartItems");
+  if (!container) return;
+
   if (cart.length === 0) {
     container.innerHTML = `<p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>`;
     document.getElementById("cartSubtotal").textContent = "₹0";
@@ -258,6 +263,7 @@ function renderCart() {
 function toggleCart(forceOpen = null) {
   const drawer = document.getElementById("cartDrawer");
   const overlay = document.getElementById("cartOverlay");
+  if (!drawer || !overlay) return;
   const isOpen = forceOpen !== null ? forceOpen : !drawer.classList.contains("open");
   drawer.classList.toggle("open", isOpen);
   overlay.classList.toggle("open", isOpen);
