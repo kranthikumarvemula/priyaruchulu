@@ -1,5 +1,5 @@
 const WHATSAPP_NUMBER = "917993745484";
-const RAZORPAY_KEY_ID = ""; // Paste Razorpay Key ID when ready
+const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj"; // Paste Razorpay Key ID when ready
 
 // Paste your Firebase Realtime Database URL here (without trailing slash)
 // Example: "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app"
