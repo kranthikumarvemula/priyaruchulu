@@ -25,8 +25,12 @@
     .prod-row { display: grid; grid-template-columns: 60px 1fr 120px 120px 120px auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #F3E8D8; }
     .prod-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
     .prod-row input { width: 100%; padding: 7px; border: 1px solid #D6C3AE; border-radius: 6px; }
+    .promo-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 18px; }
+    .promo-form input { width: 100%; padding: 9px 11px; border: 1px solid #D6C3AE; border-radius: 8px; font-size: 0.9rem; }
+    .promo-form label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: #5C463A; }
     @media (max-width: 768px) {
       .prod-row { grid-template-columns: 1fr 1fr; }
+      .promo-form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -40,7 +44,7 @@
   <!-- PIN Login Screen -->
   <div id="loginScreen" class="login-box">
     <h2>Admin Access</h2>
-    <p style="font-size:0.86rem; color:#6B5344; margin-top:4px;">Enter Admin PIN to manage Orders & Prices</p>
+    <p style="font-size:0.86rem; color:#6B5344; margin-top:4px;">Enter Admin PIN to manage Orders, Promo Codes & Prices</p>
     <input type="password" id="adminPin" placeholder="Enter PIN (Default: 1234)" onkeyup="if(event.key==='Enter') checkPin()" />
     <button class="btn" style="width:100%;" onclick="checkPin()">Unlock Dashboard</button>
   </div>
@@ -49,6 +53,7 @@
   <div id="dashboard" class="container" style="display:none;">
     <div class="tabs">
       <button class="tab-btn active" id="tabOrders" onclick="switchAdminTab('orders')"><i class="fa-solid fa-bag-shopping"></i> Customer Orders (Paid)</button>
+      <button class="tab-btn" id="tabPromos" onclick="switchAdminTab('promos')"><i class="fa-solid fa-ticket"></i> Promo Codes</button>
       <button class="tab-btn" id="tabProducts" onclick="switchAdminTab('products')"><i class="fa-solid fa-tags"></i> Manage Prices & Stock</button>
     </div>
 
@@ -59,6 +64,33 @@
         <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
       </div>
       <div id="ordersList"></div>
+    </div>
+
+    <!-- Promo Codes Tab -->
+    <div id="promosSection" style="display:none;">
+      <div class="card">
+        <h2 style="margin-bottom:4px;">Create New Promo Code</h2>
+        <p style="font-size:0.85rem; color:#6B5344; margin-bottom:14px;">Set minimum order amount (e.g. ₹2000) and discount percentage (e.g. 10%).</p>
+
+        <div class="promo-form">
+          <div>
+            <label>Promo Code *</label>
+            <input type="text" id="newPromoCode" placeholder="e.g. PRIYA10" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label>Discount Percentage (%) *</label>
+            <input type="number" id="newPromoPercent" placeholder="e.g. 10" min="1" max="90" />
+          </div>
+          <div>
+            <label>Minimum Purchase Amount (₹) *</label>
+            <input type="number" id="newPromoMin" placeholder="e.g. 2000" min="0" />
+          </div>
+          <button class="btn btn-green" onclick="createPromoCode()"><i class="fa-solid fa-plus"></i> Add Promo</button>
+        </div>
+
+        <h3 style="margin-bottom:10px; border-top:1px solid #F3E8D8; padding-top:14px;">Active & Saved Promo Codes</h3>
+        <div id="promosList"></div>
+      </div>
     </div>
 
     <!-- Products Price Editor Tab -->
@@ -87,6 +119,7 @@
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
         loadOrders();
+        loadAdminPromos();
         loadProductsEditor();
       } else {
         alert("Incorrect PIN! Default PIN is 1234.");
@@ -95,9 +128,97 @@
 
     function switchAdminTab(tab) {
       document.getElementById("tabOrders").classList.toggle("active", tab === "orders");
+      document.getElementById("tabPromos").classList.toggle("active", tab === "promos");
       document.getElementById("tabProducts").classList.toggle("active", tab === "products");
       document.getElementById("ordersSection").style.display = tab === "orders" ? "block" : "none";
+      document.getElementById("promosSection").style.display = tab === "promos" ? "block" : "none";
       document.getElementById("productsSection").style.display = tab === "products" ? "block" : "none";
+    }
+
+    // ===== PROMO CODES MANAGEMENT =====
+    async function loadAdminPromos() {
+      const container = document.getElementById("promosList");
+      container.innerHTML = "<p>Loading promo codes...</p>";
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
+        const data = await res.json();
+        if (!data || data.error) {
+          container.innerHTML = "<p style='color:#6B5344; font-size:0.88rem;'>No promo codes created yet.</p>";
+          return;
+        }
+        const promos = Object.entries(data)
+          .filter(([k, v]) => v && v.code)
+          .map(([k, v]) => ({ firebaseKey: k, ...v }));
+
+        if (promos.length === 0) {
+          container.innerHTML = "<p style='color:#6B5344; font-size:0.88rem;'>No promo codes created yet.</p>";
+          return;
+        }
+
+        container.innerHTML = promos.map(p => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid #EADBC8; border-radius:10px; margin-bottom:10px; background:#FFFDF9;">
+            <div>
+              <span style="background:#D97706; color:#FFF; padding:3px 10px; border-radius:6px; font-weight:800; font-size:0.9rem;">${p.code}</span>
+              <strong style="margin-left:10px; color:#15803D;">${p.discountPercent}% OFF</strong>
+              <span style="margin-left:10px; font-size:0.85rem; color:#4A382E;">Min. Order: <strong>₹${p.minAmount}</strong></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button onclick="togglePromoActive('${p.firebaseKey}', ${p.active !== false})" style="background:${p.active !== false ? '#15803D' : '#6B7280'}; color:#FFF; border:none; padding:6px 12px; border-radius:6px; font-size:0.8rem; font-weight:600; cursor:pointer;">
+                ${p.active !== false ? "Active" : "Disabled"}
+              </button>
+              <button onclick="deletePromo('${p.firebaseKey}')" style="background:#DC2626; color:#FFF; border:none; padding:6px 10px; border-radius:6px; font-size:0.8rem; cursor:pointer;">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `).join("");
+      } catch (e) {
+        container.innerHTML = "<p style='color:red;'>Error loading promo codes.</p>";
+      }
+    }
+
+    async function createPromoCode() {
+      const code = document.getElementById("newPromoCode").value.trim().toUpperCase();
+      const discountPercent = Number(document.getElementById("newPromoPercent").value);
+      const minAmount = Number(document.getElementById("newPromoMin").value);
+
+      if (!code || !discountPercent || discountPercent <= 0 || discountPercent > 90 || isNaN(minAmount) || minAmount < 0) {
+        alert("Please enter valid Promo Code, Discount % (1-90), and Minimum Amount.");
+        return;
+      }
+
+      await fetch(`${FIREBASE_DB_URL}/promos.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          discountPercent,
+          minAmount,
+          active: true,
+          createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
+        })
+      });
+
+      document.getElementById("newPromoCode").value = "";
+      document.getElementById("newPromoPercent").value = "";
+      document.getElementById("newPromoMin").value = "";
+      loadAdminPromos();
+      alert(`Promo code ${code} (${discountPercent}% OFF above ₹${minAmount}) created!`);
+    }
+
+    async function togglePromoActive(key, currentState) {
+      await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active: !currentState })
+      });
+      loadAdminPromos();
+    }
+
+    async function deletePromo(key) {
+      if (!confirm("Delete this promo code?")) return;
+      await fetch(`${FIREBASE_DB_URL}/promos/${key}.json`, { method: "DELETE" });
+      loadAdminPromos();
     }
 
     // ===== CUSTOMER ORDERS & 3-STAGE TRACKING =====
@@ -107,11 +228,19 @@
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/orders.json`);
         const data = await res.json();
-        if (!data) {
+        if (!data || data.error) {
           container.innerHTML = "<div class='card'><p>No confirmed online orders yet.</p></div>";
           return;
         }
-        allOrdersCache = Object.entries(data).map(([key, val]) => ({ firebaseKey: key, ...val })).reverse();
+        allOrdersCache = Object.entries(data)
+          .filter(([key, val]) => val && typeof val === "object" && val.customerName)
+          .map(([key, val]) => ({ firebaseKey: key, ...val }))
+          .reverse();
+
+        if (allOrdersCache.length === 0) {
+          container.innerHTML = "<div class='card'><p>No confirmed online orders yet.</p></div>";
+          return;
+        }
         renderFilteredOrders(allOrdersCache);
       } catch (err) {
         container.innerHTML = "<p style='color:red;'>Error loading orders.</p>";
@@ -128,20 +257,37 @@
       renderFilteredOrders(filtered);
     }
 
-    function getWhatsAppTrackingLink(order, status) {
+    function getActionLink(order, status) {
       let phone = (order.customerPhone || "").replace(/\D/g, "");
       if (phone.length === 10) phone = "91" + phone;
-      const oid = order.orderId || order.firebaseKey.slice(-6).toUpperCase();
+      const oid = order.orderId || ("1" + order.firebaseKey.slice(-4).toUpperCase() + "C");
 
-      let msg = "";
       if (status === "Order Confirmed") {
-        msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order (*${oid}*) confirm ayindi ✅.\nTotal Paid: ₹${order.total}\nMemu fresh ga pack chesi dispatch chesinappudu update istamu.`;
+        // Option 1: Only SMS
+        const smsMsg = `Order Id : ${oid} is confirmed please wait further updates. issues- info@priyaruchulu`;
+        return {
+          href: `sms:+${phone}?body=${encodeURIComponent(smsMsg)}`,
+          label: `<i class="fa-solid fa-comment-sms"></i> Send Order Confirmed SMS`,
+          bg: "#8B1E1E",
+          target: "_self"
+        };
       } else if (status === "Order Shipped") {
-        msg = `Good news ${order.customerName}! 🚚\nMee *Priya Ruchulu* Order (*${oid}*) ship/dispatch ayindi 📦.\nAddress: ${order.customerAddress}\nTwaralone mee intiki cherutundi!`;
-      } else if (status === "Delivered & Feedback") {
-        msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order (*${oid}*) deliver ayindi ani aashistunnamu.\nMaa pickles & homemade items taste ela unnayo mee valuable feedback share cheyandi ⭐. Thank you!`;
+        const msg = `Good news ${order.customerName}! 🚚\nMee *Priya Ruchulu* Order Id : *${oid}* ship/dispatch ayindi 📦.\nAddress: ${order.customerAddress}\nTwaralone mee intiki cherutundi!`;
+        return {
+          href: `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+          label: `<i class="fa-brands fa-whatsapp"></i> Send Order Shipped Msg`,
+          bg: "#16A34A",
+          target: "_blank"
+        };
+      } else {
+        const msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order Id : *${oid}* deliver ayindi ani aashistunnamu.\nMaa pickles & homemade items taste ela unnayo mee valuable feedback share cheyandi ⭐. Thank you!`;
+        return {
+          href: `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+          label: `<i class="fa-brands fa-whatsapp"></i> Send Delivered & Feedback Msg`,
+          bg: "#16A34A",
+          target: "_blank"
+        };
       }
-      return `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
     }
 
     function renderFilteredOrders(orders) {
@@ -153,19 +299,20 @@
 
       container.innerHTML = `
         <div style="margin-bottom:14px;">
-          <input type="text" id="orderSearchInput" onkeyup="searchOrdersById()" placeholder="Search by Order ID (e.g. PR-482910), Name, or Phone..." style="width:100%; max-width:440px; padding:10px 12px; border:1px solid #D6C3AE; border-radius:8px; background:#FFF;" />
+          <input type="text" id="orderSearchInput" onkeyup="searchOrdersById()" placeholder="Search by Order Id (e.g. 14829C), Name, or Phone..." style="width:100%; max-width:440px; padding:10px 12px; border:1px solid #D6C3AE; border-radius:8px; background:#FFF;" />
         </div>
       ` + orders.map(o => {
-        const oid = o.orderId || o.firebaseKey.slice(-6).toUpperCase();
+        const oid = o.orderId || ("1" + o.firebaseKey.slice(-4).toUpperCase() + "C");
         const currentStatus = o.status || "Order Confirmed";
         const itemsHtml = (o.items || []).map(i => `<li>${i.name} (${i.weight}) x ${i.qty} = ₹${i.lineTotal}</li>`).join("");
-        const waLink = getWhatsAppTrackingLink(o, currentStatus);
+        const action = getActionLink(o, currentStatus);
+        const promoTag = o.discount > 0 ? `<span style="background:#DCFCE7; color:#15803D; padding:2px 7px; border-radius:5px; font-size:0.78rem; margin-left:6px;">Promo: ${o.promoUsed} (-₹${o.discount})</span>` : "";
 
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:1px solid #F3E8D8; padding-bottom:10px; margin-bottom:10px;">
               <div>
-                <span style="background:#8B1E1E; color:#FFF; padding:3px 9px; border-radius:6px; font-weight:700; font-size:0.85rem;">${oid}</span>
+                <span style="background:#8B1E1E; color:#FFF; padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.88rem;">Order Id : ${oid}</span>
                 <strong style="margin-left:8px; font-size:1rem;">${o.customerName}</strong>
                 <span style="color:#6B5344; font-size:0.85rem;">(${o.customerPhone})</span>
               </div>
@@ -177,7 +324,7 @@
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#FFF8EE; padding:10px 12px; border-radius:8px;">
               <div style="font-size:0.9rem;">
-                <strong>Paid: ₹${o.total}</strong> <span style="color:#15803D; font-size:0.8rem;">(${o.paymentId || "Online Paid"})</span>
+                <strong>Paid: ₹${o.total}</strong> <span style="color:#15803D; font-size:0.8rem;">(${o.paymentId || "Online Paid"})</span>${promoTag}
               </div>
 
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -187,9 +334,13 @@
                   <option value="Delivered & Feedback" ${currentStatus === "Delivered & Feedback" ? "selected" : ""}>3. Delivered & Feedback</option>
                 </select>
 
-                <a href="${waLink}" target="_blank" style="background:#16A34A; color:#FFF; text-decoration:none; padding:7px 12px; border-radius:6px; font-size:0.83rem; font-weight:600;">
-                  <i class="fa-brands fa-whatsapp"></i> Send ${currentStatus} Msg
+                <a href="${action.href}" target="${action.target}" style="background:${action.bg}; color:#FFF; text-decoration:none; padding:7px 12px; border-radius:6px; font-size:0.83rem; font-weight:600;">
+                  ${action.label}
                 </a>
+
+                <button onclick="deleteOrder('${o.firebaseKey}')" style="background:#DC2626; color:#FFF; border:none; padding:7px 10px; border-radius:6px; font-size:0.8rem; cursor:pointer;" title="Delete Order">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
               </div>
             </div>
           </div>
@@ -205,6 +356,13 @@
       });
       const idx = allOrdersCache.findIndex(o => o.firebaseKey === firebaseKey);
       if (idx !== -1) allOrdersCache[idx].status = newStatus;
+      renderFilteredOrders(allOrdersCache);
+    }
+
+    async function deleteOrder(firebaseKey) {
+      if (!confirm("Delete this order record?")) return;
+      await fetch(`${FIREBASE_DB_URL}/orders/${firebaseKey}.json`, { method: "DELETE" });
+      allOrdersCache = allOrdersCache.filter(o => o.firebaseKey !== firebaseKey);
       renderFilteredOrders(allOrdersCache);
     }
 
