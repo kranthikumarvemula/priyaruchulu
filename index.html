@@ -131,7 +131,7 @@
       </a>
 
       <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Search pickles, uggu, dry fruits..." onkeyup="filterProducts()" />
+        <input type="text" id="searchInput" autocomplete="off" placeholder="Search pickles, uggu, dry fruits..." onkeyup="filterProducts()" />
         <button onclick="filterProducts()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
       </div>
 
@@ -314,8 +314,21 @@
       <p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>
     </div>
     <div class="cart-footer">
+      <!-- Promo Code Box -->
+      <div style="margin-bottom:10px;">
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="promoCodeInput" placeholder="Enter Promo Code" style="flex:1; padding:7px 10px; border:1px solid #EADBC8; border-radius:8px; font-size:0.82rem; text-transform:uppercase;" />
+          <button type="button" onclick="applyPromoCode()" style="background:#D97706; color:#FFF; border:none; padding:7px 12px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;">Apply</button>
+          <button type="button" id="removePromoBtn" onclick="removePromoCode()" style="display:none; background:#DC2626; color:#FFF; border:none; padding:7px 9px; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;" title="Remove Promo">&times;</button>
+        </div>
+        <div id="promoMessage" style="font-size:0.76rem; margin-top:4px; font-weight:600;"></div>
+      </div>
+
       <div class="bill-details">
         <div class="bill-row"><span>Subtotal:</span><span id="cartSubtotal">₹0</span></div>
+        <div class="bill-row" id="discountRow" style="display:none; color:#15803D; font-weight:700;">
+          <span id="discountLabel">Promo Discount:</span><span id="cartDiscount">-₹0</span>
+        </div>
         <div class="bill-row"><span>Shipping:</span><span id="cartShipping">Free</span></div>
         <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
       </div>
