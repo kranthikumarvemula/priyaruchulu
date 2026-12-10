@@ -116,7 +116,7 @@
 
   <!-- Top Announcement Bar -->
   <div class="top-bar">
-    <span><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • Free Shipping Above ₹999 • 100% Homemade & Preservative-Free</span>
+    <span id="topShippingBanner"><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • Free Shipping Above ₹999 • 100% Homemade & Preservative-Free</span>
   </div>
 
   <!-- Main Header -->
@@ -151,10 +151,10 @@
     <nav class="sub-nav" id="navLinks">
       <div class="container sub-nav-flex">
         <a href="#shop" onclick="selectTab('all', event)" class="active-tab">All Products</a>
-        <a href="#shop" onclick="selectTab('veg', event)">Veg Pickles (7)</a>
-        <a href="#shop" onclick="selectTab('nonveg', event)">Non-Veg Pickles (5)</a>
-        <a href="#shop" onclick="selectTab('uggu', event)">Childrens Uggu (2)</a>
-        <a href="#shop" onclick="selectTab('dryfruits', event)">Dry Fruits (7)</a>
+        <a href="#shop" onclick="selectTab('veg', event)">Veg Pickles</a>
+        <a href="#shop" onclick="selectTab('nonveg', event)">Non-Veg Pickles</a>
+        <a href="#shop" onclick="selectTab('uggu', event)">Childrens Uggu</a>
+        <a href="#shop" onclick="selectTab('dryfruits', event)">Dry Fruits</a>
         <a href="#about">Our Story</a>
         <a href="#contact-footer">Contact & FSSAI</a>
       </div>
@@ -193,22 +193,22 @@
         <div class="cat-box" onclick="selectTab('veg', event, true)">
           <i class="fa-solid fa-pepper-hot"></i>
           <h3>Veg Pickles</h3>
-          <span>7 Varieties</span>
+          <span id="count-veg">7 Varieties</span>
         </div>
         <div class="cat-box" onclick="selectTab('nonveg', event, true)">
           <i class="fa-solid fa-drumstick-bite"></i>
           <h3>Non-Veg Pickles</h3>
-          <span>5 Varieties</span>
+          <span id="count-nonveg">5 Varieties</span>
         </div>
         <div class="cat-box" onclick="selectTab('uggu', event, true)">
           <i class="fa-solid fa-baby"></i>
           <h3>Childrens Uggu</h3>
-          <span>2 Varieties</span>
+          <span id="count-uggu">2 Varieties</span>
         </div>
         <div class="cat-box" onclick="selectTab('dryfruits', event, true)">
           <i class="fa-solid fa-seedling"></i>
           <h3>Dry Fruits</h3>
-          <span>7 Varieties</span>
+          <span id="count-dryfruits">7 Varieties</span>
         </div>
       </div>
     </div>
@@ -219,7 +219,7 @@
     <div class="filter-bar">
       <h2 id="catalogHeading">All Homemade Products</h2>
       <div class="filter-pills">
-        <button class="pill active" data-cat="all" onclick="selectTab('all', event)">All (21)</button>
+        <button class="pill active" data-cat="all" id="pill-all" onclick="selectTab('all', event)">All (21)</button>
         <button class="pill" data-cat="veg" onclick="selectTab('veg', event)">Veg Pickles</button>
         <button class="pill" data-cat="nonveg" onclick="selectTab('nonveg', event)">Non-Veg Pickles</button>
         <button class="pill" data-cat="uggu" onclick="selectTab('uggu', event)">Childrens Uggu</button>
@@ -329,7 +329,7 @@
         <div class="bill-row" id="discountRow" style="display:none; color:#15803D; font-weight:700;">
           <span id="discountLabel">Promo Discount:</span><span id="cartDiscount">-₹0</span>
         </div>
-        <div class="bill-row"><span>Shipping:</span><span id="cartShipping">Free</span></div>
+        <div class="bill-row"><span id="shippingWeightLabel">Shipping:</span><span id="cartShipping">Free</span></div>
         <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
       </div>
       <div class="customer-fields">
@@ -361,12 +361,19 @@
     const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SMS_WORKER_URL = "https://priyaruchulu-sms.kranthikumar-vemula799.workers.dev";
     const WHATSAPP_NUMBER = "917993745484";
-    const FREE_SHIPPING_LIMIT = 999;
-    const SHIPPING_CHARGE = 60;
+
+    // Default Shipping Rules (Synced dynamically from Admin Panel)
+    let shippingConfig = {
+      freeOfferActive: false,
+      freeMinOrder: 999,
+      rate250g: 40,
+      rate500g: 60,
+      rate1kg: 90,
+      rateExtraKg: 70
+    };
 
     // ===== DEFAULT PRODUCT CATALOG (21 ITEMS) =====
     const DEFAULT_PRODUCTS = [
-      // Veg Pickles (7)
       { id: "veg-1", category: "veg", badge: "Pure Veg", name: "Avakaya Mango Pickle", telugu: "ఆవకాయ మామిడి పచ్చడి", desc: "Classic spicy Andhra cut-mango pickle cured with Guntur red chilli, mustard powder & pure groundnut oil.", image: "images/veg-mango.png", weights: { "250g": 140, "500g": 260, "1kg": 500 } },
       { id: "veg-2", category: "veg", badge: "Pure Veg", name: "Sun-Dried Tomato Pickle", telugu: "టమాటా నిల్వ పచ్చడి", desc: "Tangy sun-dried country tomato pickle tempered with garlic cloves, curry leaves, and roasted spices.", image: "images/veg-tomato.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
       { id: "veg-3", category: "veg", badge: "Pure Veg", name: "Tamarind (Chintapandu) Pickle", telugu: "చింతపండు తొక్కు పచ్చడి", desc: "Traditional tangy tamarind thokku blended with roasted fenugreek, red chillies, and aromatic tadka.", image: "images/veg-chintapandu.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
@@ -374,19 +381,13 @@
       { id: "veg-5", category: "veg", badge: "Pure Veg", name: "Nimmakaya (Lemon) Pickle", telugu: "నిమ్మకాయ ఊరగాయ", desc: "Naturally sun-matured juicy lemon pickle infused with turmeric, chilli powder, and zero oil bitterness.", image: "images/veg-lemon.png", weights: { "250g": 120, "500g": 220, "1kg": 420 } },
       { id: "veg-6", category: "veg", badge: "Pure Veg", name: "Palli (Peanut) Pickle", telugu: "పల్లీ నిల్వ పచ్చడి", desc: "Roasted groundnut spicy chutney-pickle ground with garlic, tamarind, and crisp curry leaf tadka.", image: "images/veg-palli.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
       { id: "veg-7", category: "veg", badge: "Pure Veg", name: "Dosakaya Pickle", telugu: "దోసకాయ ఆవకాయ", desc: "Crunchy yellow cucumber cubes marinated in mustard-chilli masala and cold-pressed groundnut oil.", image: "images/veg-dosakaya.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
-
-      // Non-Veg Pickles (5)
       { id: "nv-1", category: "nonveg", badge: "Non-Veg", name: "Boneless Chicken Pickle", telugu: "కోడి మాంసం పచ్చడి", desc: "Tender farm-fresh chicken pieces slow-roasted with homemade garam masala, ginger-garlic & groundnut oil.", image: "images/nonveg-chicken.png", weights: { "250g": 260, "500g": 500, "1kg": 960 } },
       { id: "nv-2", category: "nonveg", badge: "Non-Veg", name: "Boneless Mutton Pickle", telugu: "మటన్ నిల్వ పచ్చడి", desc: "Succulent tender goat meat cooked to perfection in rich spicy Andhra masala and aromatic spices.", image: "images/nonveg-mutton.png", weights: { "250g": 360, "500g": 700, "1kg": 1350 } },
       { id: "nv-3", category: "nonveg", badge: "Non-Veg", name: "Spicy Mutton Boti Pickle", telugu: "బోటి నిల్వ పచ్చడి", desc: "Hygienically cleaned and slow-cooked traditional Boti pickle bursting with bold village spices.", image: "images/nonveg-boti.png", weights: { "250g": 280, "500g": 540, "1kg": 1040 } },
       { id: "nv-4", category: "nonveg", badge: "Non-Veg", name: "Coastal Prawns (Royyalu) Pickle", telugu: "రొయ్యల నిల్వ పచ్చడి", desc: "Fresh coastal tiger prawns crisp-fried and blended with tangy lemon juice, garlic & Guntur spices.", image: "images/nonveg-prawns.png", weights: { "250g": 340, "500g": 660, "1kg": 1280 } },
       { id: "nv-5", category: "nonveg", badge: "Non-Veg", name: "Boneless Fish (Korameenu) Pickle", telugu: "చేపల నిల్వ పచ్చడి", desc: "Firm boneless fish chunks marinated in roasted spices, curry leaves & cold-pressed groundnut oil.", image: "images/nonveg-fish.png", weights: { "250g": 300, "500g": 580, "1kg": 1120 } },
-
-      // Childrens Uggu (2)
       { id: "ug-1", category: "uggu", badge: "100% Natural", name: "Weight Gain Uggu Mix", telugu: "బరువు పెరిగే ఉగ్గు", desc: "Wholesome sprouted grains, almonds, roasted Bengal gram & rice blend crafted for healthy baby weight gain.", image: "https://images.unsplash.com/photo-1515003197210-e0cd71810b5f?auto=format&fit=crop&w=600&q=80", weights: { "250g": 180, "500g": 340, "1kg": 650 } },
       { id: "ug-2", category: "uggu", badge: "100% Natural", name: "Multi-Grain Uggu Mix", telugu: "మల్టీ గ్రెయిన్ ఉగ్గు", desc: "Nutrient-dense mix of ragi, jowar, green gram, red rice & dry fruits—easy to digest for growing kids.", image: "https://images.unsplash.com/photo-1505253758473-96b7015fcd40?auto=format&fit=crop&w=600&q=80", weights: { "250g": 170, "500g": 320, "1kg": 620 } },
-
-      // Dry Fruits (7)
       { id: "df-1", category: "dryfruits", badge: "A-Grade", name: "California Almonds (Badam)", telugu: "బాదం పప్పు", desc: "Crunchy, jumbo-sized premium California almonds packed fresh for daily immunity and brain health.", image: "https://images.unsplash.com/photo-1508061253366-f7da158b6d46?auto=format&fit=crop&w=600&q=80", weights: { "250g": 240, "500g": 460, "1kg": 900 } },
       { id: "df-2", category: "dryfruits", badge: "A-Grade", name: "Whole Cashews (Jeedipappu W240)", telugu: "జీడిపప్పు", desc: "Creamy, whole W240 grade Palasa/Goa cashews—ideal for snacking, sweets, and rich gravies.", image: "images/dryfruits-cashews.png", weights: { "250g": 250, "500g": 480, "1kg": 940 } },
       { id: "df-3", category: "dryfruits", badge: "A-Grade", name: "Roasted & Salted Pistachios (Pista)", telugu: "పిస్తా పప్పు", desc: "Naturally opened Iranian green pistachios lightly roasted for a crisp, heart-healthy snack.", image: "images/dryfruits-pista.png", weights: { "250g": 310, "500g": 600, "1kg": 1160 } },
@@ -411,13 +412,17 @@
     let lastCompletedOrder = null;
 
     // ===== INITIALIZE STOREFRONT =====
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const searchEl = document.getElementById("searchInput");
       if (searchEl) searchEl.value = "";
       renderCatalog();
       renderCart();
-      syncProductsFromCloud();
-      syncPromosFromCloud();
+      await Promise.all([
+        syncProductsFromCloud(),
+        syncShippingFromCloud(),
+        syncPromosFromCloud()
+      ]);
+      renderCart();
       handleUrlHash();
     });
 
@@ -436,6 +441,33 @@
       }
     }
 
+    async function syncShippingFromCloud() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/shippingSettings.json`);
+        const data = await res.json();
+        if (data && typeof data === "object" && !data.error) {
+          shippingConfig = {
+            freeOfferActive: data.freeOfferActive === true,
+            freeMinOrder: Number(data.freeMinOrder ?? 999),
+            rate250g: Number(data.rate250g ?? 40),
+            rate500g: Number(data.rate500g ?? 60),
+            rate1kg: Number(data.rate1kg ?? 90),
+            rateExtraKg: Number(data.rateExtraKg ?? 70)
+          };
+          const banner = document.getElementById("topShippingBanner");
+          if (banner) {
+            if (shippingConfig.freeOfferActive) {
+              banner.innerHTML = `<i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • SPECIAL OFFER: FREE SHIPPING ON ALL ORDERS! • 100% Homemade`;
+            } else {
+              banner.innerHTML = `<i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • Free Shipping Above ₹${shippingConfig.freeMinOrder} • 100% Homemade & Preservative-Free`;
+            }
+          }
+        }
+      } catch (err) {
+        console.log("Using default shipping rates");
+      }
+    }
+
     async function syncPromosFromCloud() {
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/promos.json`);
@@ -450,11 +482,32 @@
       }
     }
 
+    // ===== SORT WEIGHTS HELPER (50g -> 100g -> 250g -> 500g -> 1kg) =====
+    function parseWeightToGrams(weightStr) {
+      const str = String(weightStr || "").toLowerCase().trim();
+      const num = parseFloat(str) || 0;
+      if (str.includes("kg")) return Math.round(num * 1000);
+      return Math.round(num);
+    }
+
+    function getSortedWeightKeys(weightsObj) {
+      return Object.keys(weightsObj || {}).sort((a, b) => parseWeightToGrams(a) - parseWeightToGrams(b));
+    }
+
     // ===== RENDER PRODUCTS =====
     function renderCatalog() {
       const container = document.getElementById("catalogContainer");
       const searchVal = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
       if (!container) return;
+
+      // Update dynamic category counts
+      ["veg", "nonveg", "uggu", "dryfruits"].forEach(cat => {
+        const c = products.filter(p => p.category === cat).length;
+        const el = document.getElementById(`count-${cat}`);
+        if (el) el.textContent = `${c} Varieties`;
+      });
+      const pillAll = document.getElementById("pill-all");
+      if (pillAll) pillAll.textContent = `All (${products.length})`;
 
       const categoriesToShow = activeCategory === "all" ? ["veg", "nonveg", "uggu", "dryfruits"] : [activeCategory];
       let html = "";
@@ -489,7 +542,7 @@
     }
 
     function createProductCard(p) {
-      const weights = Object.keys(p.weights || { "250g": 150 });
+      const weights = getSortedWeightKeys(p.weights || { "250g": 150 });
       const defaultWeight = weights[0];
       const defaultPrice = p.weights[defaultWeight];
       const badgeClass = p.category === "nonveg" ? "badge-nonveg" : "badge-veg";
@@ -561,11 +614,12 @@
       document.getElementById("navLinks")?.classList.toggle("open");
     }
 
-    // ===== CART & PROMO CODE FUNCTIONS =====
+    // ===== CART, WEIGHT-BASED SHIPPING & PROMO CODE FUNCTIONS =====
     function addToCart(id) {
       const product = products.find(p => p.id === id);
       if (!product) return;
-      const weight = document.getElementById(`weight-${id}`)?.value || Object.keys(product.weights)[0];
+      const sortedWeights = getSortedWeightKeys(product.weights);
+      const weight = document.getElementById(`weight-${id}`)?.value || sortedWeights[0];
       const price = product.weights[weight];
 
       const existing = cart.find(item => item.id === id && item.weight === weight);
@@ -642,8 +696,22 @@
       renderCart();
     }
 
+    function calculateWeightBasedShipping(totalGrams, afterDiscountAmount) {
+      if (totalGrams <= 0 || afterDiscountAmount <= 0) return 0;
+      if (shippingConfig.freeOfferActive) return 0;
+      if (shippingConfig.freeMinOrder > 0 && afterDiscountAmount >= shippingConfig.freeMinOrder) return 0;
+
+      if (totalGrams <= 250) return shippingConfig.rate250g;
+      if (totalGrams <= 500) return shippingConfig.rate500g;
+      if (totalGrams <= 1000) return shippingConfig.rate1kg;
+
+      const extraKgCount = Math.ceil((totalGrams - 1000) / 1000);
+      return shippingConfig.rate1kg + (extraKgCount * shippingConfig.rateExtraKg);
+    }
+
     function calculateCartTotals() {
       const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const totalGrams = cart.reduce((sum, item) => sum + (parseWeightToGrams(item.weight) * item.qty), 0);
       let discount = 0;
 
       if (appliedPromo) {
@@ -663,9 +731,9 @@
       }
 
       const afterDiscount = Math.max(0, subtotal - discount);
-      const shipping = afterDiscount >= FREE_SHIPPING_LIMIT || subtotal === 0 ? 0 : SHIPPING_CHARGE;
+      const shipping = calculateWeightBasedShipping(totalGrams, afterDiscount);
       const total = afterDiscount + shipping;
-      return { subtotal, discount, shipping, total };
+      return { subtotal, discount, shipping, total, totalGrams };
     }
 
     function renderCart() {
@@ -683,6 +751,7 @@
         container.innerHTML = `<p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>`;
         document.getElementById("cartSubtotal").textContent = "₹0";
         document.getElementById("discountRow").style.display = "none";
+        document.getElementById("shippingWeightLabel").textContent = "Shipping:";
         document.getElementById("cartShipping").textContent = "Free";
         document.getElementById("cartTotal").textContent = "₹0";
         return;
@@ -707,7 +776,7 @@
         `;
       }).join("");
 
-      const { subtotal, discount, shipping, total } = calculateCartTotals();
+      const { subtotal, discount, shipping, total, totalGrams } = calculateCartTotals();
       document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;
 
       const discountRow = document.getElementById("discountRow");
@@ -719,6 +788,8 @@
         discountRow.style.display = "none";
       }
 
+      const weightDisplay = totalGrams >= 1000 ? `${(totalGrams / 1000).toFixed(2).replace(/\.00$/, "")}kg` : `${totalGrams}g`;
+      document.getElementById("shippingWeightLabel").textContent = `Shipping (${weightDisplay}):`;
       document.getElementById("cartShipping").textContent = shipping === 0 ? "FREE" : `₹${shipping}`;
       document.getElementById("cartTotal").textContent = `₹${total}`;
     }
@@ -736,7 +807,7 @@
     function openProductModal(id) {
       const p = products.find(item => item.id === id);
       if (!p) return;
-      const weights = Object.keys(p.weights);
+      const weights = getSortedWeightKeys(p.weights);
       const modal = document.getElementById("productModal");
       const content = document.getElementById("modalContent");
 
@@ -778,7 +849,7 @@
         },
         shipping: {
           title: "Shipping & Delivery Policy",
-          body: `<p>All orders are freshly packed and dispatched within <strong>24–48 working hours</strong> from Vijayawada, Andhra Pradesh.<br><br>• <strong>Andhra Pradesh & Telangana:</strong> 2–4 business days.<br>• <strong>Rest of India:</strong> 4–7 business days.<br>• <strong>Shipping Fee:</strong> FREE shipping on orders above ₹999 (₹60 flat fee below ₹999).</p>`
+          body: `<p>All orders are freshly packed and dispatched within <strong>24–48 working hours</strong> from Vijayawada, Andhra Pradesh.<br><br>• <strong>Andhra Pradesh & Telangana:</strong> 2–4 business days.<br>• <strong>Rest of India:</strong> 4–7 business days.<br>• <strong>Shipping Fee:</strong> Calculated by order weight (FREE on orders above ₹${shippingConfig.freeMinOrder}).</p>`
         }
       };
 
@@ -809,7 +880,7 @@
       if (hash === "#policy-shipping") openPolicy("shipping");
     }
 
-    // ===== ORDER ID (1XXXXC), CLOUDFLARE WORKER SMS & PDF INVOICE =====
+    // ===== ORDER ID (1XXXXC), CLOUDFLARE WORKER SMS & AUTO PDF INVOICE =====
     function generateOrderId() {
       const fourDigits = Math.floor(1000 + Math.random() * 9000);
       return `1${fourDigits}C`;
@@ -826,14 +897,12 @@
           body: JSON.stringify({ phone: clean10Digit, orderId })
         });
         const data = await res.json();
-        console.log("Worker Fast2SMS Response:", data);
         return {
           ok: data && data.return === true,
           info: data?.message ? (Array.isArray(data.message) ? data.message[0] : data.message) : ""
         };
       } catch (e) {
-        console.error("Worker SMS Error:", e);
-        return { ok: false, info: "Network error" };
+        return { ok: false, info: "SMS service pending" };
       }
     }
 
@@ -944,6 +1013,15 @@
       doc.save(`PriyaRuchulu-Invoice-${o.orderId}.pdf`);
     }
 
+    function getIstDateKey() {
+      const now = new Date();
+      const ist = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      const y = ist.getFullYear();
+      const m = String(ist.getMonth() + 1).padStart(2, "0");
+      const d = String(ist.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function buildOrderSummary(orderId) {
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
@@ -976,12 +1054,13 @@
       const { subtotal, discount, shipping, total } = calculateCartTotals();
       const promoUsed = appliedPromo ? `${appliedPromo.code} (${appliedPromo.discountPercent}% OFF)` : "None";
       const createdAt = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+      const dateKey = getIstDateKey();
 
       orderLines += `\n*Subtotal:* ₹${subtotal}`;
       if (discount > 0) orderLines += `\n*Promo Discount (${promoUsed}):* -₹${discount}`;
       orderLines += `\n*Shipping:* ${shipping === 0 ? "FREE" : "₹" + shipping}\n*Total Paid:* ₹${total}`;
 
-      return { orderId, name, phone, address, subtotal, discount, promoUsed, shipping, total, itemsList, createdAt, orderText: orderLines };
+      return { orderId, name, phone, address, subtotal, discount, promoUsed, shipping, total, itemsList, createdAt, dateKey, orderText: orderLines };
     }
 
     async function saveOrderToCloud(orderId, summary, paymentId) {
@@ -1000,6 +1079,7 @@
           paymentMethod: "Razorpay Online",
           paymentId: paymentId,
           status: "Order Confirmed",
+          dateKey: summary.dateKey,
           createdAt: summary.createdAt
         };
         await fetch(`${FIREBASE_DB_URL}/orders.json`, {
@@ -1016,8 +1096,8 @@
       lastCompletedOrder = { ...summary, orderId, paymentId };
 
       const smsStatusBadge = smsResult.ok
-        ? `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-check-double"></i> Order confirmation SMS sent automatically to ${summary.phone}!</div>`
-        : `<div style="background:#FEF3C7; color:#92400E; padding:7px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:12px;">Order saved! SMS status: ${smsResult.info || "Check Fast2SMS balance"}</div>`;
+        ? `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-check-double"></i> SMS Sent & Invoice Downloaded Automatically!</div>`
+        : `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-file-circle-check"></i> Order Confirmed & Invoice Downloaded Automatically!</div>`;
 
       const modal = document.getElementById("productModal");
       const content = document.getElementById("modalContent");
@@ -1041,12 +1121,17 @@
           </div>
           <div style="display:grid; gap:8px;">
             <button type="button" onclick="downloadOrderInvoicePDF()" class="btn btn-primary" style="justify-content:center; width:100%;">
-              <i class="fa-solid fa-file-arrow-down"></i> Download Invoice (PDF)
+              <i class="fa-solid fa-file-arrow-down"></i> Download Invoice Again (PDF)
             </button>
           </div>
         </div>
       `;
       modal.style.display = "flex";
+
+      // Trigger automatic PDF invoice download right after popup opens
+      setTimeout(() => {
+        try { downloadOrderInvoicePDF(); } catch (e) {}
+      }, 450);
     }
 
     function payWithRazorpay() {
@@ -1069,14 +1154,17 @@
         },
         notes: {
           order_id: orderId,
+          receipt_order_id: orderId,
           customer_name: summary.name,
+          customer_phone: summary.phone,
           promo_used: summary.promoUsed,
           address: summary.address
         },
         theme: { color: "#8B1E1E" },
         handler: async function (response) {
+          const smsPromise = sendAutoSmsFast2SMS(summary.phone, orderId);
           await saveOrderToCloud(orderId, summary, response.razorpay_payment_id);
-          const smsResult = await sendAutoSmsFast2SMS(summary.phone, orderId);
+          const smsResult = await smsPromise;
           cart = [];
           removePromoCode();
           saveCart();
