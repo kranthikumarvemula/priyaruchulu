@@ -13,23 +13,33 @@
     .topbar { background: #8B1E1E; color: #FFF; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
     .topbar h1 { font-size: 1.2rem; }
     .topbar a { color: #FDE8CD; text-decoration: none; font-size: 0.88rem; font-weight: 600; }
-    .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
     .login-box { max-width: 380px; margin: 80px auto; background: #FFF; padding: 28px; border-radius: 14px; border: 1px solid #EADBC8; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
     .login-box input { width: 100%; padding: 11px; margin: 14px 0; border: 1px solid #D6C3AE; border-radius: 8px; font-size: 1rem; text-align: center; }
-    .btn { background: #8B1E1E; color: #FFF; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn { background: #8B1E1E; color: #FFF; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px; }
     .btn-green { background: #15803D; }
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .tab-btn { padding: 10px 18px; border-radius: 8px; border: 1px solid #D6C3AE; background: #FFF; font-weight: 700; cursor: pointer; }
+    .btn-amber { background: #D97706; }
+    .btn-red { background: #DC2626; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 15px; border-radius: 8px; border: 1px solid #D6C3AE; background: #FFF; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
     .tab-btn.active { background: #8B1E1E; color: #FFF; border-color: #8B1E1E; }
     .card { background: #FFF; border: 1px solid #EADBC8; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .prod-row { display: grid; grid-template-columns: 60px 1fr 120px 120px 120px auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #F3E8D8; }
-    .prod-row img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
-    .prod-row input { width: 100%; padding: 7px; border: 1px solid #D6C3AE; border-radius: 6px; }
+    .date-group-header { background: #FFF0DB; border-left: 4px solid #8B1E1E; padding: 8px 14px; border-radius: 8px; margin: 18px 0 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #8B1E1E; }
+    .summary-banner { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .stat-box { background: #FFF; border: 1px solid #EADBC8; border-radius: 10px; padding: 12px 18px; min-width: 170px; }
+    .stat-box span { font-size: 0.78rem; color: #6B5344; display: block; font-weight: 600; }
+    .stat-box strong { font-size: 1.35rem; color: #8B1E1E; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: #5C463A; }
+    input[type="text"], input[type="number"], select { width: 100%; padding: 9px 10px; border: 1px solid #D6C3AE; border-radius: 8px; font-size: 0.88rem; }
+    .prod-card { border: 1px solid #EADBC8; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #FFFDF9; }
+    .weights-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+    .weight-box { background: #FFF8EE; border: 1px solid #EADBC8; padding: 7px 9px; border-radius: 8px; }
     .promo-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 18px; }
-    .promo-form input { width: 100%; padding: 9px 11px; border: 1px solid #D6C3AE; border-radius: 8px; font-size: 0.9rem; }
-    .promo-form label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: #5C463A; }
+    .toggle-offer { display: flex; align-items: center; gap: 10px; background: #DCFCE7; border: 1px solid #86EFAC; padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; }
+    .toggle-offer input { width: 20px; height: 20px; accent-color: #15803D; cursor: pointer; }
     @media (max-width: 768px) {
-      .prod-row { grid-template-columns: 1fr 1fr; }
       .promo-form { grid-template-columns: 1fr; }
     }
   </style>
@@ -41,32 +51,85 @@
     <a href="index.html"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Store</a>
   </div>
 
-  <!-- PIN Login Screen -->
+  <!-- PIN Login Screen (No PIN hint) -->
   <div id="loginScreen" class="login-box">
     <h2>Admin Access</h2>
-    <p style="font-size:0.86rem; color:#6B5344; margin-top:4px;">Enter Admin PIN to manage Orders, Promo Codes & Prices</p>
-    <input type="password" id="adminPin" placeholder="Enter PIN (Default: 1234)" onkeyup="if(event.key==='Enter') checkPin()" />
-    <button class="btn" style="width:100%;" onclick="checkPin()">Unlock Dashboard</button>
+    <p style="font-size:0.86rem; color:#6B5344; margin-top:4px;">Enter Admin PIN to continue</p>
+    <input type="password" id="adminPin" placeholder="Enter Admin PIN" onkeyup="if(event.key==='Enter') checkPin()" />
+    <button class="btn" style="width:100%; justify-content:center;" onclick="checkPin()">Unlock Dashboard</button>
   </div>
 
   <!-- Main Admin Dashboard -->
   <div id="dashboard" class="container" style="display:none;">
     <div class="tabs">
-      <button class="tab-btn active" id="tabOrders" onclick="switchAdminTab('orders')"><i class="fa-solid fa-bag-shopping"></i> Customer Orders (Paid)</button>
+      <button class="tab-btn active" id="tabOrders" onclick="switchAdminTab('orders')"><i class="fa-solid fa-bag-shopping"></i> Customer Orders (<span id="activeOrderCountBadge">0</span>)</button>
+      <button class="tab-btn" id="tabCompleted" onclick="switchAdminTab('completed')"><i class="fa-solid fa-circle-check"></i> Completed Orders (<span id="completedOrderCountBadge">0</span>)</button>
+      <button class="tab-btn" id="tabShipping" onclick="switchAdminTab('shipping')"><i class="fa-solid fa-truck-fast"></i> Shipping Charges & Offer</button>
       <button class="tab-btn" id="tabPromos" onclick="switchAdminTab('promos')"><i class="fa-solid fa-ticket"></i> Promo Codes</button>
-      <button class="tab-btn" id="tabProducts" onclick="switchAdminTab('products')"><i class="fa-solid fa-tags"></i> Manage Prices & Stock</button>
+      <button class="tab-btn" id="tabProducts" onclick="switchAdminTab('products')"><i class="fa-solid fa-tags"></i> Products & Rates</button>
     </div>
 
-    <!-- Orders Tab -->
+    <!-- 1. Active Customer Orders Tab (Date-Wise Segregated) -->
     <div id="ordersSection">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2>Confirmed Online Orders</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <h2>Active Customer Orders (Day-Wise)</h2>
         <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
       </div>
       <div id="ordersList"></div>
     </div>
 
-    <!-- Promo Codes Tab -->
+    <!-- 2. Completed Orders Tab (Delivered & Feedback Archived) -->
+    <div id="completedSection" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <h2>Completed Orders (Delivered & Feedback)</h2>
+        <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      </div>
+      <div id="completedSummaryStats" class="summary-banner"></div>
+      <div id="completedOrdersList"></div>
+    </div>
+
+    <!-- 3. Shipping Charges & Free Offer Tab -->
+    <div id="shippingSection" style="display:none;">
+      <div class="card">
+        <h2 style="margin-bottom:4px;">Weight-Based Shipping Charges & Free Offer</h2>
+        <p style="font-size:0.85rem; color:#6B5344; margin-bottom:14px;">Customer cart weight (50g, 250g, 500g, 1kg etc.) batti automatic ga kindha rates apply avutayi.</p>
+
+        <div class="toggle-offer">
+          <input type="checkbox" id="shipFreeOfferActive" />
+          <div>
+            <strong style="color:#15803D; font-size:0.95rem;">Enable FREE Shipping Offer on All Orders (₹0 Delivery)</strong>
+            <div style="font-size:0.8rem; color:#166534;">Ee option tick cheste all orders ki weight & amount tho sambandham lekunda FREE shipping vastundi.</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label>Free Shipping Above Order Amount (₹)</label>
+            <input type="number" id="shipFreeMinOrder" value="999" />
+          </div>
+          <div>
+            <label>Up to 250g Weight Charge (₹) (50g / 100g / 250g)</label>
+            <input type="number" id="shipRate250g" value="40" />
+          </div>
+          <div>
+            <label>251g to 500g Weight Charge (₹)</label>
+            <input type="number" id="shipRate500g" value="60" />
+          </div>
+          <div>
+            <label>501g to 1kg (1000g) Weight Charge (₹)</label>
+            <input type="number" id="shipRate1kg" value="90" />
+          </div>
+          <div>
+            <label>Above 1kg — Extra Charge Per Additional Kg (₹)</label>
+            <input type="number" id="shipRateExtraKg" value="70" />
+          </div>
+        </div>
+
+        <button class="btn btn-green" onclick="saveShippingSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Shipping Settings</button>
+      </div>
+    </div>
+
+    <!-- 4. Promo Codes Tab -->
     <div id="promosSection" style="display:none;">
       <div class="card">
         <h2 style="margin-bottom:4px;">Create New Promo Code</h2>
@@ -93,13 +156,61 @@
       </div>
     </div>
 
-    <!-- Products Price Editor Tab -->
+    <!-- 5. Products & Price Editor Tab (Add New + Edit Rates) -->
     <div id="productsSection" style="display:none;">
+      <div class="card" style="border-left: 4px solid #15803D;">
+        <h2 style="margin-bottom:6px; color:#15803D;"><i class="fa-solid fa-circle-plus"></i> Add New Product</h2>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label>Category *</label>
+            <select id="newProdCat">
+              <option value="veg">Veg Pickles</option>
+              <option value="nonveg">Non-Veg Pickles</option>
+              <option value="uggu">Childrens Uggu</option>
+              <option value="dryfruits">Dry Fruits</option>
+            </select>
+          </div>
+          <div>
+            <label>Product Name (English) *</label>
+            <input type="text" id="newProdName" placeholder="e.g. Gongura Pickle" />
+          </div>
+          <div>
+            <label>Telugu Name</label>
+            <input type="text" id="newProdTelugu" placeholder="e.g. గోంగూర పచ్చడి" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div>
+            <label>Badge</label>
+            <input type="text" id="newProdBadge" value="Homemade" />
+          </div>
+          <div>
+            <label>Image Path or URL *</label>
+            <input type="text" id="newProdImage" placeholder="images/veg-gongura.png or https://..." />
+          </div>
+          <div>
+            <label>Short Description *</label>
+            <input type="text" id="newProdDesc" placeholder="Authentic homemade Andhra taste..." />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin-bottom:12px;">
+          <div><label>50g (₹)</label><input type="number" id="newP50" placeholder="40" /></div>
+          <div><label>100g (₹)</label><input type="number" id="newP100" placeholder="75" /></div>
+          <div><label>250g (₹)</label><input type="number" id="newP250" placeholder="140" /></div>
+          <div><label>500g (₹)</label><input type="number" id="newP500" placeholder="260" /></div>
+          <div><label>1kg (₹)</label><input type="number" id="newP1000" placeholder="500" /></div>
+        </div>
+
+        <button class="btn btn-green" onclick="addNewProduct()"><i class="fa-solid fa-plus"></i> Add Product & Publish Live</button>
+      </div>
+
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
           <div>
-            <h2>Edit Product Prices</h2>
-            <p style="font-size:0.85rem; color:#6B5344;">Update 250g, 500g, or 1kg prices and click Save All Prices.</p>
+            <h2>Edit Product Prices & Packs</h2>
+            <p style="font-size:0.85rem; color:#6B5344;">Update existing rates, add new weight packs (e.g. 50g), or delete items.</p>
           </div>
           <button class="btn btn-green" onclick="saveProductsToCloud()"><i class="fa-solid fa-cloud-arrow-up"></i> Save All Prices</button>
         </div>
@@ -143,20 +254,291 @@
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("dashboard").style.display = "block";
         loadOrders();
+        loadShippingSettings();
         loadAdminPromos();
         loadProductsEditor();
       } else {
-        alert("Incorrect PIN! Default PIN is 1234.");
+        alert("Incorrect PIN!");
       }
     }
 
     function switchAdminTab(tab) {
-      document.getElementById("tabOrders").classList.toggle("active", tab === "orders");
-      document.getElementById("tabPromos").classList.toggle("active", tab === "promos");
-      document.getElementById("tabProducts").classList.toggle("active", tab === "products");
-      document.getElementById("ordersSection").style.display = tab === "orders" ? "block" : "none";
-      document.getElementById("promosSection").style.display = tab === "promos" ? "block" : "none";
-      document.getElementById("productsSection").style.display = tab === "products" ? "block" : "none";
+      const tabs = ["orders", "completed", "shipping", "promos", "products"];
+      const btnMap = { orders: "tabOrders", completed: "tabCompleted", shipping: "tabShipping", promos: "tabPromos", products: "tabProducts" };
+      const secMap = { orders: "ordersSection", completed: "completedSection", shipping: "shippingSection", promos: "promosSection", products: "productsSection" };
+      tabs.forEach(t => {
+        document.getElementById(btnMap[t]).classList.toggle("active", t === tab);
+        document.getElementById(secMap[t]).style.display = t === tab ? "block" : "none";
+      });
+    }
+
+    // ===== DATE EXTRACTION & GROUPING HELPERS =====
+    function extractOrderDateLabel(order) {
+      let dObj = null;
+      if (order.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(order.dateKey)) {
+        const [y, m, d] = order.dateKey.split("-").map(Number);
+        dObj = new Date(y, m - 1, d);
+      } else if (order.createdAt) {
+        const datePart = String(order.createdAt).split(",")[0].trim();
+        const parts = datePart.split("/");
+        if (parts.length === 3) {
+          const day = Number(parts[0]);
+          const month = Number(parts[1]);
+          const year = Number(parts[2]);
+          if (day && month && year) dObj = new Date(year, month - 1, day);
+        }
+      }
+
+      if (!dObj || isNaN(dObj.getTime())) return "Earlier Orders";
+
+      const nowIst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      const todayStart = new Date(nowIst.getFullYear(), nowIst.getMonth(), nowIst.getDate());
+      const targetStart = new Date(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+      const diffDays = Math.round((todayStart - targetStart) / (1000 * 60 * 60 * 24));
+
+      const formattedDate = targetStart.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      if (diffDays === 0) return `Today (${formattedDate})`;
+      if (diffDays === 1) return `Yesterday (${formattedDate})`;
+      return formattedDate;
+    }
+
+    function groupOrdersByDay(orders) {
+      const groups = new Map();
+      orders.forEach(o => {
+        const label = extractOrderDateLabel(o);
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(o);
+      });
+      return groups;
+    }
+
+    // ===== CUSTOMER ORDERS (ACTIVE vs COMPLETED) =====
+    async function loadOrders() {
+      const container = document.getElementById("ordersList");
+      const completedContainer = document.getElementById("completedOrdersList");
+      container.innerHTML = "<p>Loading orders...</p>";
+      try {
+        const res = await fetch(`${DB_URL}/orders.json`);
+        const data = await res.json();
+        if (!res.ok || (data && data.error)) {
+          container.innerHTML = "<div class='card'><p style='color:#DC2626;'>Database Permission Error: Set .read and .write to true in Firebase Rules.</p></div>";
+          return;
+        }
+        if (!data) {
+          allOrdersCache = [];
+          renderAllOrderViews();
+          return;
+        }
+        allOrdersCache = Object.entries(data)
+          .filter(([key, val]) => val && typeof val === "object" && val.customerName)
+          .map(([key, val]) => ({ firebaseKey: key, ...val }))
+          .reverse();
+
+        renderAllOrderViews();
+      } catch (err) {
+        container.innerHTML = `<p style='color:red;'>Error loading orders: ${err.message}</p>`;
+      }
+    }
+
+    function renderAllOrderViews(searchQuery = "") {
+      const q = searchQuery.trim().toLowerCase();
+      const matches = (o) => !q ||
+        (o.orderId || "").toLowerCase().includes(q) ||
+        (o.customerName || "").toLowerCase().includes(q) ||
+        (o.customerPhone || "").includes(q);
+
+      const activeOrders = allOrdersCache.filter(o => (o.status || "Order Confirmed") !== "Delivered & Feedback" && matches(o));
+      const completedOrders = allOrdersCache.filter(o => o.status === "Delivered & Feedback" && matches(o));
+
+      const totalActive = allOrdersCache.filter(o => (o.status || "Order Confirmed") !== "Delivered & Feedback").length;
+      const totalCompleted = allOrdersCache.filter(o => o.status === "Delivered & Feedback").length;
+
+      document.getElementById("activeOrderCountBadge").textContent = totalActive;
+      document.getElementById("completedOrderCountBadge").textContent = totalCompleted;
+
+      renderDateGroupedOrders("ordersList", activeOrders, "No active orders pending.", true);
+      renderCompletedSection(completedOrders, totalCompleted);
+    }
+
+    function renderCompletedSection(completedOrders, totalCompletedCount) {
+      const totalRevenue = allOrdersCache
+        .filter(o => o.status === "Delivered & Feedback")
+        .reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+      document.getElementById("completedSummaryStats").innerHTML = `
+        <div class="stat-box">
+          <span>Total Completed Orders</span>
+          <strong>${totalCompletedCount}</strong>
+        </div>
+        <div class="stat-box">
+          <span>Completed Orders Revenue</span>
+          <strong style="color:#15803D;">₹${totalRevenue}</strong>
+        </div>
+      `;
+
+      renderDateGroupedOrders("completedOrdersList", completedOrders, "No completed orders yet. Mark an order as '3. Delivered & Feedback' to move it here.", false);
+    }
+
+    function getActionLink(order, status) {
+      let phone = (order.customerPhone || "").replace(/\D/g, "");
+      if (phone.length === 10) phone = "91" + phone;
+      const oid = order.orderId || ("1" + order.firebaseKey.slice(-4).toUpperCase() + "C");
+
+      if (status === "Order Confirmed") {
+        const smsMsg = `Thank you for choosing priya ruchulu, your order id : ${oid} is confirmed and wait for further update. please reachout for assistence - info@priyaruchulu.com`;
+        return {
+          href: `sms:+${phone}?body=${encodeURIComponent(smsMsg)}`,
+          label: `<i class="fa-solid fa-comment-sms"></i> Send Order Confirmed SMS`,
+          bg: "#8B1E1E",
+          target: "_self"
+        };
+      } else if (status === "Order Shipped") {
+        const msg = `Good news ${order.customerName}! 🚚\nMee *Priya Ruchulu* Order Id : *${oid}* ship/dispatch ayindi 📦.\nAddress: ${order.customerAddress}\nTwaralone mee intiki cherutundi!`;
+        return {
+          href: `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+          label: `<i class="fa-brands fa-whatsapp"></i> Send Order Shipped Msg`,
+          bg: "#16A34A",
+          target: "_blank"
+        };
+      } else {
+        const msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order Id : *${oid}* deliver ayindi ani aashistunnamu.\nMaa pickles & homemade items taste ela unnayo mee valuable feedback share cheyandi ⭐. Thank you!`;
+        return {
+          href: `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
+          label: `<i class="fa-brands fa-whatsapp"></i> Send Delivered & Feedback Msg`,
+          bg: "#16A34A",
+          target: "_blank"
+        };
+      }
+    }
+
+    function renderDateGroupedOrders(containerId, orders, emptyMsg, includeSearch) {
+      const container = document.getElementById(containerId);
+      const searchHtml = includeSearch ? `
+        <div style="margin-bottom:14px;">
+          <input type="text" id="orderSearchInput" onkeyup="renderAllOrderViews(this.value)" placeholder="Search by Order Id (e.g. 14829C), Name, or Phone..." style="width:100%; max-width:440px; padding:10px 12px; border:1px solid #D6C3AE; border-radius:8px; background:#FFF;" />
+        </div>
+      ` : "";
+
+      if (orders.length === 0) {
+        container.innerHTML = searchHtml + `<div class='card'><p>${emptyMsg}</p></div>`;
+        return;
+      }
+
+      const grouped = groupOrdersByDay(orders);
+      let html = searchHtml;
+
+      grouped.forEach((dayOrders, dateLabel) => {
+        html += `
+          <div class="date-group-header">
+            <span><i class="fa-regular fa-calendar"></i> ${dateLabel}</span>
+            <span>${dayOrders.length} Order${dayOrders.length > 1 ? "s" : ""}</span>
+          </div>
+        `;
+
+        html += dayOrders.map(o => {
+          const oid = o.orderId || ("1" + o.firebaseKey.slice(-4).toUpperCase() + "C");
+          const currentStatus = o.status || "Order Confirmed";
+          const itemsHtml = (o.items || []).map(i => `<li>${i.name} (${i.weight}) x ${i.qty} = ₹${i.lineTotal}</li>`).join("");
+          const action = getActionLink(o, currentStatus);
+          const promoTag = o.discount > 0 ? `<span style="background:#DCFCE7; color:#15803D; padding:2px 7px; border-radius:5px; font-size:0.78rem; margin-left:6px;">Promo: ${o.promoUsed} (-₹${o.discount})</span>` : "";
+
+          return `
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:1px solid #F3E8D8; padding-bottom:10px; margin-bottom:10px;">
+                <div>
+                  <span style="background:#8B1E1E; color:#FFF; padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.88rem;">Order Id : ${oid}</span>
+                  <strong style="margin-left:8px; font-size:1rem;">${o.customerName}</strong>
+                  <span style="color:#6B5344; font-size:0.85rem;">(${o.customerPhone})</span>
+                </div>
+                <div style="font-size:0.82rem; color:#6B5344;">${o.createdAt || ""}</div>
+              </div>
+
+              <p style="font-size:0.88rem; margin-bottom:8px;"><strong>Address:</strong> ${o.customerAddress}</p>
+              <ul style="font-size:0.86rem; margin:0 0 10px 18px; color:#3D2B22;">${itemsHtml}</ul>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#FFF8EE; padding:10px 12px; border-radius:8px;">
+                <div style="font-size:0.9rem;">
+                  <strong>Paid: ₹${o.total}</strong> <span style="color:#6B5344; font-size:0.8rem;">(Shipping: ₹${o.shipping || 0})</span> <span style="color:#15803D; font-size:0.8rem;">(${o.paymentId || "Online Paid"})</span>${promoTag}
+                </div>
+
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <select onchange="updateOrderStatus('${o.firebaseKey}', this.value)" style="padding:7px 10px; border-radius:6px; border:1px solid #D97706; font-weight:600; background:#FFF; width:auto;">
+                    <option value="Order Confirmed" ${currentStatus === "Order Confirmed" ? "selected" : ""}>1. Order Confirmed</option>
+                    <option value="Order Shipped" ${currentStatus === "Order Shipped" ? "selected" : ""}>2. Order Shipped</option>
+                    <option value="Delivered & Feedback" ${currentStatus === "Delivered & Feedback" ? "selected" : ""}>3. Delivered & Feedback</option>
+                  </select>
+
+                  <a href="${action.href}" target="${action.target}" style="background:${action.bg}; color:#FFF; text-decoration:none; padding:7px 12px; border-radius:6px; font-size:0.83rem; font-weight:600;">
+                    ${action.label}
+                  </a>
+
+                  <button onclick="deleteOrder('${o.firebaseKey}')" style="background:#DC2626; color:#FFF; border:none; padding:7px 10px; border-radius:6px; font-size:0.8rem; cursor:pointer;" title="Delete Order">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      });
+
+      container.innerHTML = html;
+    }
+
+    async function updateOrderStatus(firebaseKey, newStatus) {
+      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+      const idx = allOrdersCache.findIndex(o => o.firebaseKey === firebaseKey);
+      if (idx !== -1) allOrdersCache[idx].status = newStatus;
+      renderAllOrderViews();
+    }
+
+    async function deleteOrder(firebaseKey) {
+      if (!confirm("Delete this order record?")) return;
+      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, { method: "DELETE" });
+      allOrdersCache = allOrdersCache.filter(o => o.firebaseKey !== firebaseKey);
+      renderAllOrderViews();
+    }
+
+    // ===== SHIPPING CHARGES & FREE OFFER =====
+    async function loadShippingSettings() {
+      try {
+        const res = await fetch(`${DB_URL}/shippingSettings.json`);
+        const data = await res.json();
+        if (data && typeof data === "object" && !data.error) {
+          document.getElementById("shipFreeOfferActive").checked = data.freeOfferActive === true;
+          document.getElementById("shipFreeMinOrder").value = data.freeMinOrder ?? 999;
+          document.getElementById("shipRate250g").value = data.rate250g ?? 40;
+          document.getElementById("shipRate500g").value = data.rate500g ?? 60;
+          document.getElementById("shipRate1kg").value = data.rate1kg ?? 90;
+          document.getElementById("shipRateExtraKg").value = data.rateExtraKg ?? 70;
+        }
+      } catch (e) {}
+    }
+
+    async function saveShippingSettings() {
+      const payload = {
+        freeOfferActive: document.getElementById("shipFreeOfferActive").checked,
+        freeMinOrder: Number(document.getElementById("shipFreeMinOrder").value || 999),
+        rate250g: Number(document.getElementById("shipRate250g").value || 40),
+        rate500g: Number(document.getElementById("shipRate500g").value || 60),
+        rate1kg: Number(document.getElementById("shipRate1kg").value || 90),
+        rateExtraKg: Number(document.getElementById("shipRateExtraKg").value || 70)
+      };
+
+      const res = await fetch(`${DB_URL}/shippingSettings.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        alert("Shipping charges & offer updated live on Priya Ruchulu!");
+      } else {
+        alert("Error saving shipping settings!");
+      }
     }
 
     // ===== PROMO CODES MANAGEMENT =====
@@ -258,155 +640,7 @@
       if (res.ok) loadAdminPromos();
     }
 
-    // ===== CUSTOMER ORDERS & 3-STAGE TRACKING =====
-    async function loadOrders() {
-      const container = document.getElementById("ordersList");
-      container.innerHTML = "<p>Loading paid orders...</p>";
-      try {
-        const res = await fetch(`${DB_URL}/orders.json`);
-        const data = await res.json();
-        if (!res.ok || (data && data.error)) {
-          container.innerHTML = "<div class='card'><p style='color:#DC2626;'>Database Permission Error: Set .read and .write to true in Firebase Rules.</p></div>";
-          return;
-        }
-        if (!data) {
-          container.innerHTML = "<div class='card'><p>No confirmed online orders yet.</p></div>";
-          return;
-        }
-        allOrdersCache = Object.entries(data)
-          .filter(([key, val]) => val && typeof val === "object" && val.customerName)
-          .map(([key, val]) => ({ firebaseKey: key, ...val }))
-          .reverse();
-
-        if (allOrdersCache.length === 0) {
-          container.innerHTML = "<div class='card'><p>No confirmed online orders yet.</p></div>";
-          return;
-        }
-        renderFilteredOrders(allOrdersCache);
-      } catch (err) {
-        container.innerHTML = `<p style='color:red;'>Error loading orders: ${err.message}</p>`;
-      }
-    }
-
-    function searchOrdersById() {
-      const q = document.getElementById("orderSearchInput").value.trim().toLowerCase();
-      const filtered = allOrdersCache.filter(o =>
-        (o.orderId || "").toLowerCase().includes(q) ||
-        (o.customerName || "").toLowerCase().includes(q) ||
-        (o.customerPhone || "").includes(q)
-      );
-      renderFilteredOrders(filtered);
-    }
-
-    function getActionLink(order, status) {
-      let phone = (order.customerPhone || "").replace(/\D/g, "");
-      if (phone.length === 10) phone = "91" + phone;
-      const oid = order.orderId || ("1" + order.firebaseKey.slice(-4).toUpperCase() + "C");
-
-      if (status === "Order Confirmed") {
-        const smsMsg = `Order Id : ${oid} is confirmed please wait further updates. issues- info@priyaruchulu`;
-        return {
-          href: `sms:+${phone}?body=${encodeURIComponent(smsMsg)}`,
-          label: `<i class="fa-solid fa-comment-sms"></i> Send Order Confirmed SMS`,
-          bg: "#8B1E1E",
-          target: "_self"
-        };
-      } else if (status === "Order Shipped") {
-        const msg = `Good news ${order.customerName}! 🚚\nMee *Priya Ruchulu* Order Id : *${oid}* ship/dispatch ayindi 📦.\nAddress: ${order.customerAddress}\nTwaralone mee intiki cherutundi!`;
-        return {
-          href: `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
-          label: `<i class="fa-brands fa-whatsapp"></i> Send Order Shipped Msg`,
-          bg: "#16A34A",
-          target: "_blank"
-        };
-      } else {
-        const msg = `Namaskaram ${order.customerName}! 🙏\nMee *Priya Ruchulu* Order Id : *${oid}* deliver ayindi ani aashistunnamu.\nMaa pickles & homemade items taste ela unnayo mee valuable feedback share cheyandi ⭐. Thank you!`;
-        return {
-          href: `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,
-          label: `<i class="fa-brands fa-whatsapp"></i> Send Delivered & Feedback Msg`,
-          bg: "#16A34A",
-          target: "_blank"
-        };
-      }
-    }
-
-    function renderFilteredOrders(orders) {
-      const container = document.getElementById("ordersList");
-      if (orders.length === 0) {
-        container.innerHTML = "<div class='card'><p>No matching orders found.</p></div>";
-        return;
-      }
-
-      container.innerHTML = `
-        <div style="margin-bottom:14px;">
-          <input type="text" id="orderSearchInput" onkeyup="searchOrdersById()" placeholder="Search by Order Id (e.g. 14829C), Name, or Phone..." style="width:100%; max-width:440px; padding:10px 12px; border:1px solid #D6C3AE; border-radius:8px; background:#FFF;" />
-        </div>
-      ` + orders.map(o => {
-        const oid = o.orderId || ("1" + o.firebaseKey.slice(-4).toUpperCase() + "C");
-        const currentStatus = o.status || "Order Confirmed";
-        const itemsHtml = (o.items || []).map(i => `<li>${i.name} (${i.weight}) x ${i.qty} = ₹${i.lineTotal}</li>`).join("");
-        const action = getActionLink(o, currentStatus);
-        const promoTag = o.discount > 0 ? `<span style="background:#DCFCE7; color:#15803D; padding:2px 7px; border-radius:5px; font-size:0.78rem; margin-left:6px;">Promo: ${o.promoUsed} (-₹${o.discount})</span>` : "";
-
-        return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:1px solid #F3E8D8; padding-bottom:10px; margin-bottom:10px;">
-              <div>
-                <span style="background:#8B1E1E; color:#FFF; padding:4px 10px; border-radius:6px; font-weight:700; font-size:0.88rem;">Order Id : ${oid}</span>
-                <strong style="margin-left:8px; font-size:1rem;">${o.customerName}</strong>
-                <span style="color:#6B5344; font-size:0.85rem;">(${o.customerPhone})</span>
-              </div>
-              <div style="font-size:0.82rem; color:#6B5344;">${o.createdAt || ""}</div>
-            </div>
-
-            <p style="font-size:0.88rem; margin-bottom:8px;"><strong>Address:</strong> ${o.customerAddress}</p>
-            <ul style="font-size:0.86rem; margin:0 0 10px 18px; color:#3D2B22;">${itemsHtml}</ul>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:#FFF8EE; padding:10px 12px; border-radius:8px;">
-              <div style="font-size:0.9rem;">
-                <strong>Paid: ₹${o.total}</strong> <span style="color:#15803D; font-size:0.8rem;">(${o.paymentId || "Online Paid"})</span>${promoTag}
-              </div>
-
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <select onchange="updateOrderStatus('${o.firebaseKey}', this.value)" style="padding:7px 10px; border-radius:6px; border:1px solid #D97706; font-weight:600; background:#FFF;">
-                  <option value="Order Confirmed" ${currentStatus === "Order Confirmed" ? "selected" : ""}>1. Order Confirmed</option>
-                  <option value="Order Shipped" ${currentStatus === "Order Shipped" ? "selected" : ""}>2. Order Shipped</option>
-                  <option value="Delivered & Feedback" ${currentStatus === "Delivered & Feedback" ? "selected" : ""}>3. Delivered & Feedback</option>
-                </select>
-
-                <a href="${action.href}" target="${action.target}" style="background:${action.bg}; color:#FFF; text-decoration:none; padding:7px 12px; border-radius:6px; font-size:0.83rem; font-weight:600;">
-                  ${action.label}
-                </a>
-
-                <button onclick="deleteOrder('${o.firebaseKey}')" style="background:#DC2626; color:#FFF; border:none; padding:7px 10px; border-radius:6px; font-size:0.8rem; cursor:pointer;" title="Delete Order">
-                  <i class="fa-solid fa-trash"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function updateOrderStatus(firebaseKey, newStatus) {
-      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus })
-      });
-      const idx = allOrdersCache.findIndex(o => o.firebaseKey === firebaseKey);
-      if (idx !== -1) allOrdersCache[idx].status = newStatus;
-      renderFilteredOrders(allOrdersCache);
-    }
-
-    async function deleteOrder(firebaseKey) {
-      if (!confirm("Delete this order record?")) return;
-      await fetch(`${DB_URL}/orders/${firebaseKey}.json`, { method: "DELETE" });
-      allOrdersCache = allOrdersCache.filter(o => o.firebaseKey !== firebaseKey);
-      renderFilteredOrders(allOrdersCache);
-    }
-
-    // ===== PRODUCT PRICE EDITOR =====
+    // ===== PRODUCTS ADD NEW & PRICE EDITOR =====
     async function loadProductsEditor() {
       try {
         const res = await fetch(`${DB_URL}/products.json`);
@@ -415,27 +649,112 @@
         const validList = list.filter(p => p && p.category && p.name && p.weights);
         if (validList.length > 0) adminProducts = validList;
       } catch (e) {}
+      renderProductsEditor();
+    }
 
+    function renderProductsEditor() {
       const editor = document.getElementById("productsEditor");
-      editor.innerHTML = adminProducts.map((p, idx) => `
-        <div class="prod-row">
-          <img src="${p.image}" alt="${p.name}" />
-          <div><strong>${p.name}</strong><div style="font-size:0.8rem; color:#6B5344;">${p.telugu || ""}</div></div>
-          <div><label style="font-size:0.75rem;">250g (₹)</label><input type="number" id="p250-${idx}" value="${p.weights['250g'] || 0}" /></div>
-          <div><label style="font-size:0.75rem;">500g (₹)</label><input type="number" id="p500-${idx}" value="${p.weights['500g'] || 0}" /></div>
-          <div><label style="font-size:0.75rem;">1kg (₹)</label><input type="number" id="p1000-${idx}" value="${p.weights['1kg'] || 0}" /></div>
-          <span style="font-size:0.78rem; color:#15803D; font-weight:600;">${p.category.toUpperCase()}</span>
-        </div>
-      `).join("");
+      editor.innerHTML = adminProducts.map((p, idx) => {
+        const weightKeys = Object.keys(p.weights || {});
+        return `
+          <div class="prod-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <img src="${p.image}" alt="${p.name}" style="width:46px; height:46px; object-fit:cover; border-radius:8px;" />
+                <div>
+                  <strong>${p.name}</strong> <span style="font-size:0.75rem; color:#15803D; font-weight:700;">(${p.category.toUpperCase()})</span>
+                  <div style="font-size:0.8rem; color:#6B5344;">${p.telugu || ""}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-amber" style="padding:5px 10px; font-size:0.78rem;" onclick="addPackToExisting(${idx})">+ Add Pack</button>
+                <button class="btn btn-red" style="padding:5px 10px; font-size:0.78rem;" onclick="deleteExistingProduct(${idx})"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+            <div class="weights-wrap">
+              ${weightKeys.map(w => `
+                <div class="weight-box">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label style="margin:0;">${w} (₹)</label>
+                    ${weightKeys.length > 1 ? `<button type="button" onclick="removePackFromExisting(${idx}, '${w}')" style="background:none; border:none; color:#DC2626; cursor:pointer; font-weight:700;">&times;</button>` : ""}
+                  </div>
+                  <input type="number" value="${p.weights[w]}" onchange="adminProducts[${idx}].weights['${w}'] = Number(this.value)" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addPackToExisting(idx) {
+      const pack = prompt("Enter pack weight (e.g. 50g, 100g, 2kg):");
+      if (!pack) return;
+      const clean = pack.trim();
+      const price = Number(prompt(`Enter price (₹) for ${clean}:`));
+      if (!clean || !price || price <= 0) return;
+      adminProducts[idx].weights[clean] = price;
+      renderProductsEditor();
+      saveProductsToCloud();
+    }
+
+    function removePackFromExisting(idx, pack) {
+      delete adminProducts[idx].weights[pack];
+      renderProductsEditor();
+    }
+
+    async function addNewProduct() {
+      const category = document.getElementById("newProdCat").value;
+      const name = document.getElementById("newProdName").value.trim();
+      const telugu = document.getElementById("newProdTelugu").value.trim();
+      const badge = document.getElementById("newProdBadge").value.trim() || "Homemade";
+      const image = document.getElementById("newProdImage").value.trim() || "images/veg-mango.png";
+      const desc = document.getElementById("newProdDesc").value.trim();
+
+      const weights = {};
+      const p50 = Number(document.getElementById("newP50").value);
+      const p100 = Number(document.getElementById("newP100").value);
+      const p250 = Number(document.getElementById("newP250").value);
+      const p500 = Number(document.getElementById("newP500").value);
+      const p1000 = Number(document.getElementById("newP1000").value);
+
+      if (p50 > 0) weights["50g"] = p50;
+      if (p100 > 0) weights["100g"] = p100;
+      if (p250 > 0) weights["250g"] = p250;
+      if (p500 > 0) weights["500g"] = p500;
+      if (p1000 > 0) weights["1kg"] = p1000;
+
+      if (!name || !desc || Object.keys(weights).length === 0) {
+        alert("Please enter Product Name, Description, and at least one pack price!");
+        return;
+      }
+
+      adminProducts.unshift({
+        id: `${category}-${Date.now()}`,
+        category,
+        badge,
+        name,
+        telugu,
+        desc,
+        image,
+        weights
+      });
+
+      await saveProductsToCloud();
+      renderProductsEditor();
+      ["newProdName", "newProdTelugu", "newProdImage", "newProdDesc", "newP50", "newP100", "newP250", "newP500", "newP1000"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+    }
+
+    async function deleteExistingProduct(idx) {
+      if (!confirm(`Delete "${adminProducts[idx].name}"?`)) return;
+      adminProducts.splice(idx, 1);
+      await saveProductsToCloud();
+      renderProductsEditor();
     }
 
     async function saveProductsToCloud() {
-      adminProducts.forEach((p, idx) => {
-        p.weights["250g"] = Number(document.getElementById(`p250-${idx}`).value);
-        p.weights["500g"] = Number(document.getElementById(`p500-${idx}`).value);
-        p.weights["1kg"] = Number(document.getElementById(`p1000-${idx}`).value);
-      });
-
       try {
         const res = await fetch(`${DB_URL}/products.json`, {
           method: "PUT",
@@ -447,7 +766,7 @@
           alert("Firebase Save Blocked! Check Firebase Rules.");
           return;
         }
-        alert("All product prices updated live on Priya Ruchulu!");
+        alert("All products & prices updated live on Priya Ruchulu!");
       } catch (err) {
         alert("Error saving prices: " + err.message);
       }
