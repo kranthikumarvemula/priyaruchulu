@@ -385,7 +385,7 @@
       const oid = order.orderId || ("1" + order.firebaseKey.slice(-4).toUpperCase() + "C");
 
       if (status === "Order Confirmed") {
-        const smsMsg = `Thank you for choosing priya ruchulu, your order id : ${oid} is confirmed and wait for further update. please reachout for assistence - info@priyaruchulu.com`;
+        const smsMsg = `Thank you for choosing Priya Ruchulu. Your Order ID ${oid} is confirmed and will be delivered soon. For assistance, WhatsApp: +91 79937 45484`;
         return {
           href: `sms:+${phone}?body=${encodeURIComponent(smsMsg)}`,
           label: `<i class="fa-solid fa-comment-sms"></i> Send Order Confirmed SMS`,
