@@ -353,16 +353,13 @@
     <i class="fa-brands fa-whatsapp"></i>
   </a>
 
-  <!-- Hidden Iframe for Direct Fast2SMS HTTP GET Trigger -->
-  <iframe name="smsHiddenFrame" id="smsHiddenFrame" style="display:none; width:0; height:0; border:0;"></iframe>
-
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     // ===== CONFIGURATION =====
     const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
     const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const FAST2SMS_API_KEY = "ixo32EoWDyEO9NpHnFSm67wBdZ3fgO2RfK2s6sINcdlUphbNEXruzjDBPovSLeZ2BAWGuNBLlIYNL9ew";
+    const SMS_WORKER_URL = "https://priyaruchulu-sms.kranthikumar-vemula799.workers.dev";
     const WHATSAPP_NUMBER = "917993745484";
     const FREE_SHIPPING_LIMIT = 999;
     const SHIPPING_CHARGE = 60;
@@ -812,50 +809,32 @@
       if (hash === "#policy-shipping") openPolicy("shipping");
     }
 
-    // ===== ORDER ID (1XXXXC), FAST2SMS HIDDEN FORM NAVIGATION & PDF INVOICE =====
+    // ===== ORDER ID (1XXXXC), CLOUDFLARE WORKER SMS & PDF INVOICE =====
     function generateOrderId() {
       const fourDigits = Math.floor(1000 + Math.random() * 9000);
       return `1${fourDigits}C`;
     }
 
-    function getOrderSmsMessage(orderId) {
-      return `Thank you for choosing priya ruchulu, your order id : ${orderId} is confirmed and wait for further update. please reachout for assistence - info@priyaruchulu.com`;
-    }
-
-    function sendAutoSmsFast2SMS(phone, orderId) {
+    async function sendAutoSmsFast2SMS(phone, orderId) {
       const clean10Digit = phone.replace(/\D/g, "").slice(-10);
-      if (clean10Digit.length !== 10) return false;
+      if (clean10Digit.length !== 10) return { ok: false, info: "Invalid phone" };
 
-      const smsText = getOrderSmsMessage(orderId);
-
-      // Submit hidden GET form into hidden iframe (mimics direct browser address bar visit)
-      const form = document.createElement("form");
-      form.method = "GET";
-      form.action = "https://www.fast2sms.com/dev/bulkV2";
-      form.target = "smsHiddenFrame";
-      form.style.display = "none";
-
-      const params = {
-        authorization: FAST2SMS_API_KEY,
-        route: "q",
-        message: smsText,
-        language: "english",
-        flash: "0",
-        numbers: clean10Digit
-      };
-
-      Object.entries(params).forEach(([key, val]) => {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = val;
-        form.appendChild(input);
-      });
-
-      document.body.appendChild(form);
-      form.submit();
-      setTimeout(() => form.remove(), 3000);
-      return true;
+      try {
+        const res = await fetch(SMS_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: clean10Digit, orderId })
+        });
+        const data = await res.json();
+        console.log("Worker Fast2SMS Response:", data);
+        return {
+          ok: data && data.return === true,
+          info: data?.message ? (Array.isArray(data.message) ? data.message[0] : data.message) : ""
+        };
+      } catch (e) {
+        console.error("Worker SMS Error:", e);
+        return { ok: false, info: "Network error" };
+      }
     }
 
     function downloadOrderInvoicePDF() {
@@ -1033,8 +1012,12 @@
       }
     }
 
-    function showOrderSuccessPopup(orderId, summary, paymentId) {
+    function showOrderSuccessPopup(orderId, summary, paymentId, smsResult) {
       lastCompletedOrder = { ...summary, orderId, paymentId };
+
+      const smsStatusBadge = smsResult.ok
+        ? `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-check-double"></i> Order confirmation SMS sent automatically to ${summary.phone}!</div>`
+        : `<div style="background:#FEF3C7; color:#92400E; padding:7px 10px; border-radius:8px; font-size:0.8rem; font-weight:600; margin-bottom:12px;">Order saved! SMS status: ${smsResult.info || "Check Fast2SMS balance"}</div>`;
 
       const modal = document.getElementById("productModal");
       const content = document.getElementById("modalContent");
@@ -1048,9 +1031,7 @@
           </div>
           <h2 style="color:#15803D; margin-bottom:6px;">Order Confirmed!</h2>
           <p style="color:#4A382E; font-size:0.92rem; margin-bottom:10px;">Thank you <strong>${summary.name}</strong>! Your Order Id is generated.</p>
-          <div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;">
-            <i class="fa-solid fa-check-double"></i> Order confirmation SMS sent to ${summary.phone}!
-          </div>
+          ${smsStatusBadge}
           <div style="background:#FFF8EE; border:1px dashed #D97706; border-radius:10px; padding:12px; margin-bottom:16px; text-align:left; font-size:0.88rem; line-height:1.6;">
             <div><strong>Order Id :</strong> <span style="color:#8B1E1E; font-size:1.08rem;">${orderId}</span></div>
             <div><strong>Customer Phone:</strong> ${summary.phone}</div>
@@ -1094,14 +1075,14 @@
         },
         theme: { color: "#8B1E1E" },
         handler: async function (response) {
-          sendAutoSmsFast2SMS(summary.phone, orderId);
           await saveOrderToCloud(orderId, summary, response.razorpay_payment_id);
+          const smsResult = await sendAutoSmsFast2SMS(summary.phone, orderId);
           cart = [];
           removePromoCode();
           saveCart();
           renderCart();
           toggleCart(false);
-          showOrderSuccessPopup(orderId, summary, response.razorpay_payment_id);
+          showOrderSuccessPopup(orderId, summary, response.razorpay_payment_id, smsResult);
         }
       };
 
