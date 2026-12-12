@@ -49,18 +49,18 @@
       max-width: 450px;
     }
     .hero-wide-inner h2 {
-      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      font-size: clamp(1.55rem, 3vw, 2.45rem);
       line-height: 1.15;
-      margin: 10px 0;
+      margin: 8px 0;
       color: #8B1E1E;
     }
     .hero-wide-inner h2 span {
       color: #261710;
     }
     .hero-wide-inner p {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       color: #4A382E;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       line-height: 1.5;
     }
     .hero-right-badges {
@@ -97,15 +97,15 @@
     @media (max-width: 768px) {
       .hero-wide-banner {
         height: auto;
-        padding: 16px 0;
+        padding: 14px 0;
         flex-direction: column;
       }
       .hero-bg-photo {
         position: relative;
-        height: 190px;
-        width: calc(100% - 32px);
+        height: 180px;
+        width: calc(100% - 24px);
         border-radius: 12px;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
         object-position: right center;
       }
       .hero-fade-overlay { display: none; }
@@ -114,9 +114,14 @@
 </head>
 <body>
 
-  <!-- Top Announcement Bar -->
-  <div class="top-bar">
-    <span id="topShippingBanner"><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • Free Shipping Above ₹999 • 100% Homemade & Preservative-Free</span>
+  <!-- Top Scrolling Announcement Ticker -->
+  <div class="marquee-bar">
+    <div class="marquee-track" id="topShippingBanner">
+      <span><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285</span>
+      <span>🚚 Free Shipping Across Andhra Pradesh & Telangana on Orders Above ₹999</span>
+      <span>🌿 100% Homemade • Zero Preservatives • Cold-Pressed Oils</span>
+      <span>💬 Need Help? Direct WhatsApp: +91 79937 45484</span>
+    </div>
   </div>
 
   <!-- Main Header -->
@@ -161,6 +166,12 @@
     </nav>
   </header>
 
+  <!-- Mobile Search Box -->
+  <div class="mobile-search-bar">
+    <input type="text" id="mobileSearchInput" autocomplete="off" placeholder="Search pickles, uggu, dry fruits..." onkeyup="syncMobileSearch(this.value)" />
+    <button onclick="filterProducts()" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+  </div>
+
   <!-- Full-Width Hero Banner -->
   <section id="home" class="hero-wide-banner">
     <img src="founder-hero.png" alt="Priya Ruchulu Founders" class="hero-bg-photo" />
@@ -168,7 +179,7 @@
     <div class="container">
       <div class="hero-banner-layout">
         <div class="hero-wide-inner">
-          <span class="badge" style="font-size:0.76rem; padding:5px 12px;"><i class="fa-solid fa-certificate"></i> FSSAI Certified • Reg: 20126132003285</span>
+          <span class="badge" style="font-size:0.74rem; padding:4px 10px;"><i class="fa-solid fa-certificate"></i> FSSAI Certified • Reg: 20126132003285</span>
           <h2>Inti Vanta Ruchulu, <br><span>Prematho Mee Intiki!</span></h2>
           <p>Handcrafted Andhra Veg & Non-Veg Pickles, Children's Uggu & A-grade Dry Fruits—made fresh in small batches.</p>
           <div class="hero-btns">
@@ -197,12 +208,12 @@
         </div>
         <div class="cat-box" onclick="selectTab('nonveg', event, true)">
           <i class="fa-solid fa-drumstick-bite"></i>
-          <h3>Non-Veg Pickles</h3>
+          <h3>Non-Veg</h3>
           <span id="count-nonveg">5 Varieties</span>
         </div>
         <div class="cat-box" onclick="selectTab('uggu', event, true)">
           <i class="fa-solid fa-baby"></i>
-          <h3>Childrens Uggu</h3>
+          <h3>Uggu Mix</h3>
           <span id="count-uggu">2 Varieties</span>
         </div>
         <div class="cat-box" onclick="selectTab('dryfruits', event, true)">
@@ -210,6 +221,17 @@
           <h3>Dry Fruits</h3>
           <span id="count-dryfruits">7 Varieties</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Scrolling Purity Highlights Ribbon -->
+    <div class="marquee-strip-amber">
+      <div class="marquee-track">
+        <span>😊 No Preservatives</span>
+        <span>😊 No Artificial Colors</span>
+        <span>😊 Cold-Pressed Groundnut Oil</span>
+        <span>😊 Traditional Andhra Spices</span>
+        <span>😊 Hygienic Food-Grade Packing</span>
       </div>
     </div>
   </section>
@@ -298,60 +320,89 @@
     </div>
   </footer>
 
-  <!-- Product Quick-View & Policy Modal -->
+  <!-- Product Quick-View, Added-to-Cart & Policy Modal -->
   <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
     <div class="modal-card" id="modalContent"></div>
   </div>
 
-  <!-- Slide-out Shopping Cart Drawer -->
+  <!-- Slide-out Smooth-Scrolling Shopping Cart Drawer (No COD Button) -->
   <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="cart-header">
       <h3><i class="fa-solid fa-cart-shopping"></i> Shopping Cart (<span id="drawerCount">0</span>)</h3>
       <button onclick="toggleCart()" class="close-btn">&times;</button>
     </div>
-    <div class="cart-body" id="cartItems">
-      <p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>
-    </div>
-    <div class="cart-footer">
-      <!-- Promo Code Box -->
-      <div style="margin-bottom:10px;">
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="promoCodeInput" placeholder="Enter Promo Code" style="flex:1; padding:7px 10px; border:1px solid #EADBC8; border-radius:8px; font-size:0.82rem; text-transform:uppercase;" />
-          <button type="button" onclick="applyPromoCode()" style="background:#D97706; color:#FFF; border:none; padding:7px 12px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;">Apply</button>
-          <button type="button" id="removePromoBtn" onclick="removePromoCode()" style="display:none; background:#DC2626; color:#FFF; border:none; padding:7px 9px; border-radius:8px; font-weight:700; font-size:0.78rem; cursor:pointer;" title="Remove Promo">&times;</button>
-        </div>
-        <div id="promoMessage" style="font-size:0.76rem; margin-top:4px; font-weight:600;"></div>
+
+    <div class="cart-scroll-area">
+      <div class="cart-body" id="cartItems">
+        <p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>
       </div>
 
-      <div class="bill-details">
-        <div class="bill-row"><span>Subtotal:</span><span id="cartSubtotal">₹0</span></div>
-        <div class="bill-row" id="discountRow" style="display:none; color:#15803D; font-weight:700;">
-          <span id="discountLabel">Promo Discount:</span><span id="cartDiscount">-₹0</span>
+      <div class="cart-footer">
+        <!-- Free Shipping Progress Indicator -->
+        <div class="free-ship-box" id="freeShipProgressBox">
+          <div id="freeShipProgressText">Add ₹999 more to get FREE shipping!</div>
+          <div class="free-ship-track">
+            <div class="free-ship-fill" id="freeShipProgressFill" style="width: 0%;"></div>
+          </div>
         </div>
-        <div class="bill-row"><span id="shippingWeightLabel">Shipping:</span><span id="cartShipping">Free</span></div>
-        <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
-      </div>
-      <div class="customer-fields">
-        <input type="text" id="custName" placeholder="Full Name *" required />
-        <input type="tel" id="custPhone" placeholder="Mobile Number *" required />
-        <textarea id="custAddress" rows="2" placeholder="Full Delivery Address with Pincode *" required></textarea>
-      </div>
-      <div style="display:grid; gap:8px;">
-        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="payWithRazorpay()">
+
+        <!-- Promo Code Box -->
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="promoCodeInput" placeholder="Enter Promo Code" style="flex:1; padding:8px 10px; border:1px solid #EADBC8; border-radius:8px; font-size:0.84rem; text-transform:uppercase; background:#FFF;" />
+            <button type="button" onclick="applyPromoCode()" style="background:#D97706; color:#FFF; border:none; padding:8px 13px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">Apply</button>
+            <button type="button" id="removePromoBtn" onclick="removePromoCode()" style="display:none; background:#DC2626; color:#FFF; border:none; padding:8px 10px; border-radius:8px; font-weight:700; font-size:0.8rem; cursor:pointer;" title="Remove Promo">&times;</button>
+          </div>
+          <div id="promoMessage" style="font-size:0.76rem; margin-top:4px; font-weight:600;"></div>
+        </div>
+
+        <div class="bill-details">
+          <div class="bill-row"><span>Subtotal:</span><span id="cartSubtotal">₹0</span></div>
+          <div class="bill-row" id="discountRow" style="display:none; color:#15803D; font-weight:700;">
+            <span id="discountLabel">Promo Discount:</span><span id="cartDiscount">-₹0</span>
+          </div>
+          <div class="bill-row"><span id="shippingWeightLabel">Shipping:</span><span id="cartShipping">Free</span></div>
+          <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
+        </div>
+
+        <div class="customer-fields">
+          <input type="text" id="custName" placeholder="Full Name *" required />
+          <input type="tel" id="custPhone" placeholder="Mobile Number *" required />
+          <textarea id="custAddress" rows="2" placeholder="Full Delivery Address with Pincode *" required></textarea>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="payWithRazorpay()">
           <i class="fa-solid fa-credit-card"></i> Pay Online (UPI / Card / NetBanking)
         </button>
-        <button class="btn btn-whatsapp-full" onclick="placeOrder()">
-          <i class="fa-brands fa-whatsapp"></i> Order via WhatsApp (COD / UPI)
-        </button>
+
+        <!-- Direct WhatsApp Assistance Suggestion -->
+        <div class="wa-help-banner">
+          <div>Need help with your order or bulk enquiry?</div>
+          <a href="https://wa.me/917993745484?text=Hello%20Priya%20Ruchulu!%20I%20need%20help%20with%20my%20order." target="_blank">
+            <i class="fa-brands fa-whatsapp" style="font-size:1.05rem;"></i> Chat directly on WhatsApp (+91 79937 45484)
+          </a>
+        </div>
       </div>
     </div>
   </aside>
 
   <!-- Floating WhatsApp Button -->
-  <a href="https://wa.me/917993745484?text=Hello%20Priya%20Ruchulu!%20I%20would%20like%20to%20place%20an%20order." target="_blank" class="whatsapp-float" aria-label="WhatsApp Chat">
+  <a href="https://wa.me/917993745484?text=Hello%20Priya%20Ruchulu!%20I%20would%20like%20to%20enquire%20about%20your%20products." target="_blank" class="whatsapp-float" aria-label="WhatsApp Chat">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="#home"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="#shop" onclick="selectTab('all', event, true)"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+    <button type="button" onclick="focusMobileSearch()"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
+    <button type="button" onclick="toggleCart(true)">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span class="bottom-cart-badge" id="bottomCartCount">0</span>
+      <span>Cart</span>
+    </button>
+  </nav>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -360,9 +411,7 @@
     const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
     const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SMS_WORKER_URL = "https://priyaruchulu-sms.kranthikumar-vemula799.workers.dev";
-    const WHATSAPP_NUMBER = "917993745484";
 
-    // Default Shipping Rules (Synced dynamically from Admin Panel)
     let shippingConfig = {
       freeOfferActive: false,
       freeMinOrder: 999,
@@ -372,7 +421,6 @@
       rateExtraKg: 70
     };
 
-    // ===== DEFAULT PRODUCT CATALOG (21 ITEMS) =====
     const DEFAULT_PRODUCTS = [
       { id: "veg-1", category: "veg", badge: "Pure Veg", name: "Avakaya Mango Pickle", telugu: "ఆవకాయ మామిడి పచ్చడి", desc: "Classic spicy Andhra cut-mango pickle cured with Guntur red chilli, mustard powder & pure groundnut oil.", image: "images/veg-mango.png", weights: { "250g": 140, "500g": 260, "1kg": 500 } },
       { id: "veg-2", category: "veg", badge: "Pure Veg", name: "Sun-Dried Tomato Pickle", telugu: "టమాటా నిల్వ పచ్చడి", desc: "Tangy sun-dried country tomato pickle tempered with garlic cloves, curry leaves, and roasted spices.", image: "images/veg-tomato.png", weights: { "250g": 130, "500g": 240, "1kg": 460 } },
@@ -405,16 +453,19 @@
     };
 
     let products = [...DEFAULT_PRODUCTS];
+    let selectedWeightsMap = {};
+    let selectedQtyMap = {};
     let promoCodesList = [];
     let appliedPromo = null;
     let activeCategory = "all";
     let cart = JSON.parse(localStorage.getItem("priya_ruchulu_cart") || "[]");
     let lastCompletedOrder = null;
 
-    // ===== INITIALIZE STOREFRONT =====
     document.addEventListener("DOMContentLoaded", async () => {
       const searchEl = document.getElementById("searchInput");
+      const mobSearchEl = document.getElementById("mobileSearchInput");
       if (searchEl) searchEl.value = "";
+      if (mobSearchEl) mobSearchEl.value = "";
       renderCatalog();
       renderCart();
       await Promise.all([
@@ -426,6 +477,20 @@
       handleUrlHash();
     });
 
+    function syncMobileSearch(val) {
+      const mainSearch = document.getElementById("searchInput");
+      if (mainSearch) mainSearch.value = val;
+      filterProducts();
+    }
+
+    function focusMobileSearch() {
+      const mobInput = document.getElementById("mobileSearchInput");
+      if (mobInput) {
+        mobInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        mobInput.focus();
+      }
+    }
+
     async function syncProductsFromCloud() {
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/products.json`);
@@ -436,9 +501,7 @@
           products = validList;
           renderCatalog();
         }
-      } catch (err) {
-        console.log("Using built-in catalog");
-      }
+      } catch (err) {}
     }
 
     async function syncShippingFromCloud() {
@@ -456,16 +519,12 @@
           };
           const banner = document.getElementById("topShippingBanner");
           if (banner) {
-            if (shippingConfig.freeOfferActive) {
-              banner.innerHTML = `<i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • SPECIAL OFFER: FREE SHIPPING ON ALL ORDERS! • 100% Homemade`;
-            } else {
-              banner.innerHTML = `<i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285 • Free Shipping Above ₹${shippingConfig.freeMinOrder} • 100% Homemade & Preservative-Free`;
-            }
+            banner.innerHTML = shippingConfig.freeOfferActive
+              ? `<span><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285</span><span>🎉 SPECIAL OFFER: FREE SHIPPING ON ALL ORDERS!</span><span>💬 WhatsApp Help: +91 79937 45484</span>`
+              : `<span><i class="fa-solid fa-certificate"></i> FSSAI Reg. No: 20126132003285</span><span>🚚 Free Shipping Above ₹${shippingConfig.freeMinOrder}</span><span>🌿 100% Homemade & Preservative-Free</span><span>💬 WhatsApp Help: +91 79937 45484</span>`;
           }
         }
-      } catch (err) {
-        console.log("Using default shipping rates");
-      }
+      } catch (err) {}
     }
 
     async function syncPromosFromCloud() {
@@ -477,12 +536,9 @@
             .filter(([k, v]) => v && v.code && v.active !== false)
             .map(([k, v]) => ({ firebaseKey: k, ...v }));
         }
-      } catch (err) {
-        console.log("Promo sync skipped");
-      }
+      } catch (err) {}
     }
 
-    // ===== SORT WEIGHTS HELPER (50g -> 100g -> 250g -> 500g -> 1kg) =====
     function parseWeightToGrams(weightStr) {
       const str = String(weightStr || "").toLowerCase().trim();
       const num = parseFloat(str) || 0;
@@ -494,13 +550,11 @@
       return Object.keys(weightsObj || {}).sort((a, b) => parseWeightToGrams(a) - parseWeightToGrams(b));
     }
 
-    // ===== RENDER PRODUCTS =====
     function renderCatalog() {
       const container = document.getElementById("catalogContainer");
       const searchVal = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
       if (!container) return;
 
-      // Update dynamic category counts
       ["veg", "nonveg", "uggu", "dryfruits"].forEach(cat => {
         const c = products.filter(p => p.category === cat).length;
         const el = document.getElementById(`count-${cat}`);
@@ -543,8 +597,16 @@
 
     function createProductCard(p) {
       const weights = getSortedWeightKeys(p.weights || { "250g": 150 });
-      const defaultWeight = weights[0];
-      const defaultPrice = p.weights[defaultWeight];
+      if (!selectedWeightsMap[p.id] || !p.weights[selectedWeightsMap[p.id]]) {
+        selectedWeightsMap[p.id] = weights[0];
+      }
+      if (!selectedQtyMap[p.id]) {
+        selectedQtyMap[p.id] = 1;
+      }
+
+      const activeWeight = selectedWeightsMap[p.id];
+      const activePrice = p.weights[activeWeight];
+      const activeQty = selectedQtyMap[p.id];
       const badgeClass = p.category === "nonveg" ? "badge-nonveg" : "badge-veg";
 
       return `
@@ -557,28 +619,54 @@
           <div class="card-body">
             <h4 onclick="openProductModal('${p.id}')">${p.name}</h4>
             <div class="telugu-name">${p.telugu || ""}</div>
+            <div class="stock-tag"><i class="fa-solid fa-check"></i> In stock</div>
             <p class="card-desc">${p.desc}</p>
-            <div class="price-row">
-              <span class="price-tag" id="price-${p.id}">₹${defaultPrice}</span>
-              <select class="weight-select" id="weight-${p.id}" onchange="updateCardPrice('${p.id}')">
-                ${weights.map(w => `<option value="${w}">${w} — ₹${p.weights[w]}</option>`).join("")}
-              </select>
+            <div class="price-tag" id="price-${p.id}">₹${activePrice}.00</div>
+
+            <div class="weight-pills-row" id="weights-${p.id}">
+              ${weights.map(w => `
+                <button type="button" class="w-pill ${w === activeWeight ? "active" : ""}" onclick="selectCardWeight('${p.id}', '${w}')">
+                  ${w.toUpperCase()}
+                </button>
+              `).join("")}
             </div>
-            <button class="add-cart-btn" onclick="addToCart('${p.id}')">
-              <i class="fa-solid fa-cart-plus"></i> Add to Cart
-            </button>
+
+            <div class="card-action-row">
+              <div class="card-qty-box">
+                <button type="button" onclick="adjustCardQty('${p.id}', -1)">−</button>
+                <span id="cqty-${p.id}">${activeQty}</span>
+                <button type="button" onclick="adjustCardQty('${p.id}', 1)">+</button>
+              </div>
+              <button type="button" class="add-cart-btn" onclick="addToCart('${p.id}')">
+                <i class="fa-solid fa-cart-plus"></i> ADD
+              </button>
+            </div>
           </div>
         </div>
       `;
     }
 
-    function updateCardPrice(id) {
+    function selectCardWeight(id, weight) {
       const product = products.find(p => p.id === id);
-      const weightSel = document.getElementById(`weight-${id}`);
+      if (!product || !product.weights[weight]) return;
+      selectedWeightsMap[id] = weight;
+
       const priceEl = document.getElementById(`price-${id}`);
-      if (product && weightSel && priceEl) {
-        priceEl.textContent = `₹${product.weights[weightSel.value]}`;
+      if (priceEl) priceEl.textContent = `₹${product.weights[weight]}.00`;
+
+      const row = document.getElementById(`weights-${id}`);
+      if (row) {
+        row.querySelectorAll(".w-pill").forEach(btn => {
+          btn.classList.toggle("active", btn.textContent.trim().toLowerCase() === weight.toLowerCase());
+        });
       }
+    }
+
+    function adjustCardQty(id, delta) {
+      const next = Math.max(1, (selectedQtyMap[id] || 1) + delta);
+      selectedQtyMap[id] = next;
+      const qtyEl = document.getElementById(`cqty-${id}`);
+      if (qtyEl) qtyEl.textContent = next;
     }
 
     function selectTab(cat, e, scroll = false) {
@@ -614,24 +702,61 @@
       document.getElementById("navLinks")?.classList.toggle("open");
     }
 
-    // ===== CART, WEIGHT-BASED SHIPPING & PROMO CODE FUNCTIONS =====
+    // ===== CART & ADDED-TO-CART CONFIRMATION POPUP =====
     function addToCart(id) {
       const product = products.find(p => p.id === id);
       if (!product) return;
       const sortedWeights = getSortedWeightKeys(product.weights);
-      const weight = document.getElementById(`weight-${id}`)?.value || sortedWeights[0];
+      const weight = selectedWeightsMap[id] || sortedWeights[0];
+      const qtyToAdd = selectedQtyMap[id] || 1;
       const price = product.weights[weight];
 
       const existing = cart.find(item => item.id === id && item.weight === weight);
       if (existing) {
-        existing.qty += 1;
+        existing.qty += qtyToAdd;
       } else {
-        cart.push({ id: product.id, name: product.name, image: product.image, weight, price, qty: 1 });
+        cart.push({ id: product.id, name: product.name, image: product.image, weight, price, qty: qtyToAdd });
       }
+
+      selectedQtyMap[id] = 1;
+      const qtyEl = document.getElementById(`cqty-${id}`);
+      if (qtyEl) qtyEl.textContent = "1";
 
       saveCart();
       renderCart();
-      toggleCart(true);
+      showAddedToCartPopup(product.name, weight, qtyToAdd);
+    }
+
+    function showAddedToCartPopup(productName, weight, qty) {
+      const modal = document.getElementById("productModal");
+      const content = document.getElementById("modalContent");
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+
+      content.innerHTML = `
+        <div style="text-align:center; padding:8px 4px;">
+          <div style="display:flex; justify-content:flex-end;">
+            <button onclick="closeModal()" class="close-btn">&times;</button>
+          </div>
+          <div style="width:52px; height:52px; border-radius:50%; background:#DCFCE7; color:#15803D; display:grid; place-items:center; margin:0 auto 10px; font-size:1.5rem;">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 style="font-family:'Plus Jakarta Sans', sans-serif; font-size:1.22rem; color:#261710; margin-bottom:6px;">
+            Product was successfully added to your cart.
+          </h3>
+          <p style="font-size:0.86rem; color:#5C463A; margin-bottom:18px;">
+            <strong>${productName}</strong> (${weight} × ${qty}) • Cart Items: <strong>${totalItems}</strong>
+          </p>
+          <div style="display:grid; gap:10px; max-width:260px; margin:0 auto;">
+            <button type="button" onclick="closeModal()" style="background:#EEF2FF; color:#3730A3; border:none; padding:12px 18px; border-radius:999px; font-weight:700; font-size:0.92rem; cursor:pointer;">
+              Continue Shopping
+            </button>
+            <button type="button" onclick="closeModal(); toggleCart(true);" style="background:#8B1E1E; color:#FFF; border:none; padding:12px 18px; border-radius:999px; font-weight:700; font-size:0.92rem; cursor:pointer;">
+              View Cart (${totalItems})
+            </button>
+          </div>
+        </div>
+      `;
+      modal.style.display = "flex";
     }
 
     function changeQty(index, delta) {
@@ -733,22 +858,26 @@
       const afterDiscount = Math.max(0, subtotal - discount);
       const shipping = calculateWeightBasedShipping(totalGrams, afterDiscount);
       const total = afterDiscount + shipping;
-      return { subtotal, discount, shipping, total, totalGrams };
+      return { subtotal, discount, shipping, total, totalGrams, afterDiscount };
     }
 
     function renderCart() {
       const count = cart.reduce((sum, item) => sum + item.qty, 0);
       const countEl = document.getElementById("cartCount");
       const drawerCountEl = document.getElementById("drawerCount");
+      const bottomCountEl = document.getElementById("bottomCartCount");
       if (countEl) countEl.textContent = count;
       if (drawerCountEl) drawerCountEl.textContent = count;
+      if (bottomCountEl) bottomCountEl.textContent = count;
 
       const container = document.getElementById("cartItems");
+      const progBox = document.getElementById("freeShipProgressBox");
       if (!container) return;
 
       if (cart.length === 0) {
         appliedPromo = null;
         container.innerHTML = `<p class="empty-msg">Your cart is empty. Add your favorite pickles or dry fruits!</p>`;
+        if (progBox) progBox.style.display = "none";
         document.getElementById("cartSubtotal").textContent = "₹0";
         document.getElementById("discountRow").style.display = "none";
         document.getElementById("shippingWeightLabel").textContent = "Shipping:";
@@ -776,7 +905,25 @@
         `;
       }).join("");
 
-      const { subtotal, discount, shipping, total, totalGrams } = calculateCartTotals();
+      const { subtotal, discount, shipping, total, totalGrams, afterDiscount } = calculateCartTotals();
+
+      // Update Free Shipping Progress Bar
+      if (progBox) {
+        progBox.style.display = "block";
+        const minFree = shippingConfig.freeMinOrder || 999;
+        const textEl = document.getElementById("freeShipProgressText");
+        const fillEl = document.getElementById("freeShipProgressFill");
+        if (shipping === 0) {
+          textEl.innerHTML = `<span style="color:#15803D;"><i class="fa-solid fa-circle-check"></i> Yay! You unlocked FREE Shipping!</span>`;
+          fillEl.style.width = "100%";
+        } else {
+          const remaining = Math.max(0, minFree - afterDiscount);
+          const pct = Math.min(100, Math.round((afterDiscount / minFree) * 100));
+          textEl.innerHTML = `Add <strong>₹${remaining}.00</strong> more to get <strong>FREE shipping!</strong>`;
+          fillEl.style.width = `${pct}%`;
+        }
+      }
+
       document.getElementById("cartSubtotal").textContent = `₹${subtotal}`;
 
       const discountRow = document.getElementById("discountRow");
@@ -814,18 +961,18 @@
       content.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:start; gap:12px; margin-bottom:12px;">
           <div>
-            <span class="badge">${p.badge}</span>
+            <span class="badge" style="padding:3px 10px; font-size:0.74rem;">${p.badge}</span>
             <h3 style="margin-top:6px;">${p.name}</h3>
             <div class="telugu-name">${p.telugu || ""}</div>
           </div>
           <button onclick="closeModal()" class="close-btn">&times;</button>
         </div>
-        <img src="${p.image}" alt="${p.name}" style="width:100%; height:220px; object-fit:cover; border-radius:10px; margin-bottom:12px;" />
-        <p style="font-size:0.92rem; color:#4A382E; margin-bottom:14px;">${p.desc}</p>
-        <div style="background:#FFF8EE; padding:10px 12px; border-radius:8px; font-size:0.85rem; margin-bottom:14px;">
+        <img src="${p.image}" alt="${p.name}" style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:12px;" />
+        <p style="font-size:0.9rem; color:#4A382E; margin-bottom:12px;">${p.desc}</p>
+        <div style="background:#FFF8EE; padding:10px 12px; border-radius:8px; font-size:0.84rem; margin-bottom:14px;">
           <strong>Available Packs:</strong> ${weights.map(w => `${w} (₹${p.weights[w]})`).join(" | ")}
         </div>
-        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addToCart('${p.id}'); closeModal();">
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addToCart('${p.id}')">
           <i class="fa-solid fa-cart-plus"></i> Add Selected Pack to Cart
         </button>
       `;
@@ -912,7 +1059,6 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
 
-      // Header Banner
       doc.setFillColor(139, 30, 30);
       doc.rect(0, 0, 210, 34, "F");
       doc.setTextColor(255, 255, 255);
@@ -924,7 +1070,6 @@
       doc.text("Authentic Homemade Andhra Pickles, Childrens Uggu & Dry Fruits", 14, 23);
       doc.text("FSSAI Reg. No: 20126132003285 | Phone: +91 79937 45484", 14, 29);
 
-      // Invoice Meta
       doc.setTextColor(38, 23, 16);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(14);
@@ -937,7 +1082,6 @@
       doc.text(`Order Date : ${o.createdAt}`, 14, 66);
       doc.text(`Status : Order Confirmed`, 14, 72);
 
-      // Customer Details Box
       doc.setDrawColor(234, 219, 200);
       doc.setFillColor(255, 248, 238);
       doc.roundedRect(14, 78, 182, 28, 3, 3, "FD");
@@ -948,7 +1092,6 @@
       const addrLines = doc.splitTextToSize(`Address: ${o.address}`, 174);
       doc.text(addrLines, 18, 97);
 
-      // Table Header
       let y = 116;
       doc.setFillColor(139, 30, 30);
       doc.setTextColor(255, 255, 255);
@@ -961,7 +1104,6 @@
       doc.text("Rate", 158, y + 5.5);
       doc.text("Amount", 178, y + 5.5);
 
-      // Items Rows
       y += 14;
       doc.setTextColor(38, 23, 16);
       doc.setFont("helvetica", "normal");
@@ -981,7 +1123,6 @@
         y += 8;
       });
 
-      // Totals Summary
       y += 4;
       doc.setFont("helvetica", "normal");
       doc.text(`Subtotal:`, 140, y);
@@ -1003,12 +1144,11 @@
       doc.text(`Total Paid:`, 140, y);
       doc.text(`Rs.${o.total}`, 178, y);
 
-      // Footer Note
       doc.setTextColor(90, 70, 58);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.text("FBO: Guravaiah Vemula C/o Vemula Guravaiah, Ajith Singh Nagar, Vijayawada - 520015", 14, 276);
-      doc.text("Thank you for choosing Priya Ruchulu! For assistance reach out: info@priyaruchulu.com", 14, 282);
+      doc.text("Thank you for choosing Priya Ruchulu! For assistance WhatsApp: +91 79937 45484", 14, 282);
 
       doc.save(`PriyaRuchulu-Invoice-${o.orderId}.pdf`);
     }
@@ -1037,9 +1177,7 @@
       }
 
       const itemsList = [];
-      let orderLines = `*Order Id :* ${orderId}\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items Ordered:*\n`;
-
-      cart.forEach((item, idx) => {
+      cart.forEach((item) => {
         const lineTotal = item.price * item.qty;
         itemsList.push({
           name: item.name,
@@ -1048,7 +1186,6 @@
           price: item.price,
           lineTotal
         });
-        orderLines += `${idx + 1}. ${item.name} (${item.weight}) x ${item.qty} = ₹${lineTotal}\n`;
       });
 
       const { subtotal, discount, shipping, total } = calculateCartTotals();
@@ -1056,11 +1193,7 @@
       const createdAt = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
       const dateKey = getIstDateKey();
 
-      orderLines += `\n*Subtotal:* ₹${subtotal}`;
-      if (discount > 0) orderLines += `\n*Promo Discount (${promoUsed}):* -₹${discount}`;
-      orderLines += `\n*Shipping:* ${shipping === 0 ? "FREE" : "₹" + shipping}\n*Total Paid:* ₹${total}`;
-
-      return { orderId, name, phone, address, subtotal, discount, promoUsed, shipping, total, itemsList, createdAt, dateKey, orderText: orderLines };
+      return { orderId, name, phone, address, subtotal, discount, promoUsed, shipping, total, itemsList, createdAt, dateKey };
     }
 
     async function saveOrderToCloud(orderId, summary, paymentId) {
@@ -1087,9 +1220,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(newOrder)
         });
-      } catch (e) {
-        console.error("Order cloud sync error:", e);
-      }
+      } catch (e) {}
     }
 
     function showOrderSuccessPopup(orderId, summary, paymentId, smsResult) {
@@ -1128,7 +1259,6 @@
       `;
       modal.style.display = "flex";
 
-      // Trigger automatic PDF invoice download right after popup opens
       setTimeout(() => {
         try { downloadOrderInvoicePDF(); } catch (e) {}
       }, 450);
@@ -1176,13 +1306,6 @@
 
       const rzp = new Razorpay(options);
       rzp.open();
-    }
-
-    function placeOrder() {
-      const orderId = generateOrderId();
-      const summary = buildOrderSummary(orderId);
-      if (!summary) return;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summary.orderText + "\n\nPlease confirm my order!")}`, "_blank");
     }
   </script>
 </body>
