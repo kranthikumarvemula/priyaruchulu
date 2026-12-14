@@ -91,6 +91,7 @@
       place-items: center;
       font-size: 0.88rem;
     }
+    .modal-overlay { z-index: 2000 !important; }
     @media (max-width: 900px) {
       .hero-right-badges { display: none; }
     }
@@ -320,12 +321,12 @@
     </div>
   </footer>
 
-  <!-- Product Quick-View, Added-to-Cart & Policy Modal -->
+  <!-- Product Quick-View, Festival Popup & Policy Modal -->
   <div class="modal-overlay" id="productModal" onclick="closeModal(event)">
     <div class="modal-card" id="modalContent"></div>
   </div>
 
-  <!-- Slide-out Smooth-Scrolling Shopping Cart Drawer (No COD Button) -->
+  <!-- Slide-out Smooth-Scrolling Shopping Cart Drawer -->
   <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="cart-header">
@@ -339,7 +340,6 @@
       </div>
 
       <div class="cart-footer">
-        <!-- Free Shipping Progress Indicator -->
         <div class="free-ship-box" id="freeShipProgressBox">
           <div id="freeShipProgressText">Add ₹999 more to get FREE shipping!</div>
           <div class="free-ship-track">
@@ -347,7 +347,6 @@
           </div>
         </div>
 
-        <!-- Promo Code Box -->
         <div style="margin-bottom:10px;">
           <div style="display:flex; gap:6px;">
             <input type="text" id="promoCodeInput" placeholder="Enter Promo Code" style="flex:1; padding:8px 10px; border:1px solid #EADBC8; border-radius:8px; font-size:0.84rem; text-transform:uppercase; background:#FFF;" />
@@ -376,7 +375,6 @@
           <i class="fa-solid fa-credit-card"></i> Pay Online (UPI / Card / NetBanking)
         </button>
 
-        <!-- Direct WhatsApp Assistance Suggestion -->
         <div class="wa-help-banner">
           <div>Need help with your order or bulk enquiry?</div>
           <a href="https://wa.me/917993745484?text=Hello%20Priya%20Ruchulu!%20I%20need%20help%20with%20my%20order." target="_blank">
@@ -407,7 +405,6 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
-    // ===== CONFIGURATION =====
     const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
     const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const SMS_WORKER_URL = "https://priyaruchulu-sms.kranthikumar-vemula799.workers.dev";
@@ -475,7 +472,65 @@
       ]);
       renderCart();
       handleUrlHash();
+      await checkAndShowPromoPopup();
     });
+
+    // ===== FESTIVAL PROMOTIONAL POPUP ON WEBSITE LOAD =====
+    async function checkAndShowPromoPopup() {
+      if (window.location.hash.startsWith("#policy-")) return;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/promoBanner.json`);
+        const banner = await res.json();
+        if (!banner || banner.error || banner.enabled !== true) return;
+
+        const modal = document.getElementById("productModal");
+        const content = document.getElementById("modalContent");
+        const code = (banner.promoCode || "CHRISTMAS03").toUpperCase();
+        const termsLines = String(banner.terms || "• This offer is valid only for Veg Pickles.\n• Eligible for purchases above ₹1,099/- only.")
+          .split("\n")
+          .filter(Boolean)
+          .map(line => `<div>${line}</div>`)
+          .join("");
+
+        const imgBlock = banner.imageUrl
+          ? `<img src="${banner.imageUrl}" alt="${banner.title || "Festival Offer"}" style="width:100%; max-height:310px; object-fit:cover; border-radius:12px; margin-bottom:12px;" />`
+          : `<div style="background:linear-gradient(135deg, #8B1E1E, #681313); color:#FFF; padding:20px 14px; border-radius:12px; margin-bottom:12px;">
+              <div style="font-size:0.78rem; letter-spacing:1px; color:#FDE8CD; font-weight:700; text-transform:uppercase;">Priya Ruchulu Special</div>
+              <h2 style="font-size:1.75rem; color:#FACC15; margin:6px 0;">${banner.title || "Christmas Offer"}</h2>
+              <p style="font-size:1rem; font-weight:700; color:#FFF;">${banner.offerText || "Use Promo Code CHRISTMAS03 & Get 90% OFF"}</p>
+            </div>`;
+
+        content.innerHTML = `
+          <div style="position:relative; text-align:center;">
+            <button onclick="closeModal()" class="close-btn" style="position:absolute; top:-8px; right:-4px; background:#FFF; width:32px; height:32px; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,0.2); z-index:5;">&times;</button>
+            ${imgBlock}
+            <h3 style="color:#8B1E1E; font-size:1.18rem; margin-bottom:6px;">${banner.offerText || "Use Promo Code CHRISTMAS03 & Get 90% OFF"}</h3>
+            <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin:10px 0;">
+              <span style="background:#FFF0DB; border:1.5px dashed #8B1E1E; color:#8B1E1E; padding:6px 14px; border-radius:8px; font-weight:800; font-size:1rem; letter-spacing:0.8px;">${code}</span>
+              <button type="button" onclick="copyPopupPromoCode('${code}')" id="copyPromoBtn" style="background:#D97706; color:#FFF; border:none; padding:7px 12px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                <i class="fa-regular fa-copy"></i> Copy Code
+              </button>
+            </div>
+            <div style="background:#FFF8EE; border:1px solid #EADBC8; border-radius:8px; padding:8px 10px; font-size:0.76rem; color:#5C463A; text-align:left; margin-bottom:12px;">
+              <strong>Terms & Conditions:</strong>
+              ${termsLines}
+            </div>
+            <button type="button" onclick="closeModal(); selectTab('veg', null, true);" class="btn btn-primary" style="width:100%; justify-content:center;">
+              Shop Offer Items Now <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        `;
+        modal.style.display = "flex";
+      } catch (e) {}
+    }
+
+    function copyPopupPromoCode(code) {
+      navigator.clipboard?.writeText(code);
+      const promoInput = document.getElementById("promoCodeInput");
+      if (promoInput) promoInput.value = code;
+      const btn = document.getElementById("copyPromoBtn");
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-check"></i> Copied!`;
+    }
 
     function syncMobileSearch(val) {
       const mainSearch = document.getElementById("searchInput");
@@ -702,7 +757,6 @@
       document.getElementById("navLinks")?.classList.toggle("open");
     }
 
-    // ===== CART & ADDED-TO-CART CONFIRMATION POPUP =====
     function addToCart(id) {
       const product = products.find(p => p.id === id);
       if (!product) return;
@@ -715,7 +769,7 @@
       if (existing) {
         existing.qty += qtyToAdd;
       } else {
-        cart.push({ id: product.id, name: product.name, image: product.image, weight, price, qty: qtyToAdd });
+        cart.push({ id: product.id, category: product.category, name: product.name, image: product.image, weight, price, qty: qtyToAdd });
       }
 
       selectedQtyMap[id] = 1;
@@ -770,6 +824,20 @@
       localStorage.setItem("priya_ruchulu_cart", JSON.stringify(cart));
     }
 
+    function getEligiblePromoSubtotal(promoObj) {
+      const targetCat = (promoObj.category || "all").toLowerCase();
+      if (targetCat === "all") {
+        return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      }
+      return cart
+        .filter(item => {
+          const prod = products.find(p => p.id === item.id);
+          const itemCat = (item.category || prod?.category || "").toLowerCase();
+          return itemCat === targetCat;
+        })
+        .reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
     async function applyPromoCode() {
       const inputEl = document.getElementById("promoCodeInput");
       const msgEl = document.getElementById("promoMessage");
@@ -792,13 +860,23 @@
         return;
       }
 
-      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const eligibleSubtotal = getEligiblePromoSubtotal(found);
       const minAmt = Number(found.minAmount || 0);
+      const catNames = { veg: "Veg Pickles", nonveg: "Non-Veg Pickles", uggu: "Childrens Uggu", dryfruits: "Dry Fruits" };
 
-      if (subtotal < minAmt) {
+      if (found.category && found.category !== "all" && eligibleSubtotal <= 0) {
         appliedPromo = null;
         msgEl.style.color = "#DC2626";
-        msgEl.textContent = `Minimum purchase of ₹${minAmt} required for code ${found.code}.`;
+        msgEl.textContent = `Code ${found.code} is valid only on ${catNames[found.category] || found.category}.`;
+        renderCart();
+        return;
+      }
+
+      if (eligibleSubtotal < minAmt) {
+        appliedPromo = null;
+        msgEl.style.color = "#DC2626";
+        const catNote = found.category && found.category !== "all" ? ` on ${catNames[found.category]}` : "";
+        msgEl.textContent = `Minimum purchase of ₹${minAmt}${catNote} required for ${found.code}.`;
         renderCart();
         return;
       }
@@ -840,16 +918,17 @@
       let discount = 0;
 
       if (appliedPromo) {
+        const eligibleSubtotal = getEligiblePromoSubtotal(appliedPromo);
         const minAmt = Number(appliedPromo.minAmount || 0);
-        if (subtotal >= minAmt) {
-          discount = Math.round((subtotal * Number(appliedPromo.discountPercent || 0)) / 100);
+        if (eligibleSubtotal >= minAmt && eligibleSubtotal > 0) {
+          discount = Math.round((eligibleSubtotal * Number(appliedPromo.discountPercent || 0)) / 100);
         } else {
           appliedPromo = null;
           const msgEl = document.getElementById("promoMessage");
           const remBtn = document.getElementById("removePromoBtn");
           if (msgEl) {
             msgEl.style.color = "#DC2626";
-            msgEl.textContent = `Promo removed: minimum ₹${minAmt} order required.`;
+            msgEl.textContent = `Promo removed: minimum ₹${minAmt} eligible order required.`;
           }
           if (remBtn) remBtn.style.display = "none";
         }
@@ -907,7 +986,6 @@
 
       const { subtotal, discount, shipping, total, totalGrams, afterDiscount } = calculateCartTotals();
 
-      // Update Free Shipping Progress Bar
       if (progBox) {
         progBox.style.display = "block";
         const minFree = shippingConfig.freeMinOrder || 999;
@@ -950,7 +1028,6 @@
       overlay.classList.toggle("open", isOpen);
     }
 
-    // ===== QUICK VIEW & POLICY MODALS =====
     function openProductModal(id) {
       const p = products.find(item => item.id === id);
       if (!p) return;
@@ -1027,7 +1104,6 @@
       if (hash === "#policy-shipping") openPolicy("shipping");
     }
 
-    // ===== ORDER ID (1XXXXC), CLOUDFLARE WORKER SMS & AUTO PDF INVOICE =====
     function generateOrderId() {
       const fourDigits = Math.floor(1000 + Math.random() * 9000);
       return `1${fourDigits}C`;
