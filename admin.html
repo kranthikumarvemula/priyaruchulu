@@ -258,6 +258,35 @@
       return `${DB_URL}${path}?auth=${encodeURIComponent(authToken)}`;
     }
 
+    async function refreshFirebaseTokenIfNeeded() {
+      const refTok = sessionStorage.getItem("priya_fb_refresh");
+      if (!refTok) return;
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refTok)}`
+        });
+        const data = await res.json();
+        if (res.ok && data.id_token) {
+          authToken = data.id_token;
+          sessionStorage.setItem("priya_fb_token", authToken);
+          if (data.refresh_token) {
+            sessionStorage.setItem("priya_fb_refresh", data.refresh_token);
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function authorizedFetch(path, options = {}) {
+      let res = await fetch(authUrl(path), options);
+      if (res.status === 401) {
+        await refreshFirebaseTokenIfNeeded();
+        res = await fetch(authUrl(path), options);
+      }
+      return res;
+    }
+
     async function loginWithFirebase() {
       const email = document.getElementById("adminEmail").value.trim();
       const password = document.getElementById("adminPass").value;
@@ -272,11 +301,14 @@
         });
         const data = await res.json();
         if (!res.ok || !data.idToken) {
-          errEl.textContent = "Invalid email or password.";
+          errEl.textContent = "Login failed: " + (data?.error?.message || "Invalid email or password");
           return;
         }
         authToken = data.idToken;
         sessionStorage.setItem("priya_fb_token", authToken);
+        if (data.refreshToken) {
+          sessionStorage.setItem("priya_fb_refresh", data.refreshToken);
+        }
         unlockDashboard();
       } catch (e) {
         errEl.textContent = "Network error while signing in.";
@@ -285,6 +317,7 @@
 
     function logoutAdmin() {
       sessionStorage.removeItem("priya_fb_token");
+      sessionStorage.removeItem("priya_fb_refresh");
       location.reload();
     }
 
@@ -322,7 +355,6 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          // Compress banner image cleanly so it loads instantly on mobile
           const canvas = document.createElement("canvas");
           const maxW = 720;
           const scale = img.width > maxW ? maxW / img.width : 1;
@@ -398,12 +430,18 @@
         updatedAt: Date.now()
       };
 
-      const res = await fetch(authUrl("/promoBanner.json"), {
+      const res = await authorizedFetch("/promoBanner.json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      alert(res.ok ? "Promotional Popup Banner saved & updated live!" : "Session expired, please sign in again.");
+
+      if (res.ok) {
+        alert("Promotional Popup Banner saved & updated live!");
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        alert("Save failed (" + res.status + "): " + (errData.error || "Check Firebase Rules for promoBanner or Logout and Sign in again."));
+      }
     }
 
     // ===== ORDERS MANAGEMENT =====
@@ -427,7 +465,7 @@
     async function loadOrders() {
       const container = document.getElementById("ordersList");
       container.innerHTML = "<p>Loading orders...</p>";
-      const res = await fetch(authUrl("/orders.json"));
+      const res = await authorizedFetch("/orders.json");
       if (res.status === 401) { logoutAdmin(); return; }
       const data = await res.json();
       allOrdersCache = data && typeof data === "object" && !data.error
@@ -499,7 +537,7 @@
     }
 
     async function updateOrderStatus(key, status) {
-      await fetch(authUrl(`/orders/${key}.json`), { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+      await authorizedFetch(`/orders/${key}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
       const idx = allOrdersCache.findIndex(o => o.firebaseKey === key);
       if (idx !== -1) allOrdersCache[idx].status = status;
       renderAllOrderViews();
@@ -507,7 +545,7 @@
 
     async function deleteOrder(key) {
       if (!confirm("Delete this order?")) return;
-      await fetch(authUrl(`/orders/${key}.json`), { method: "DELETE" });
+      await authorizedFetch(`/orders/${key}.json`, { method: "DELETE" });
       allOrdersCache = allOrdersCache.filter(o => o.firebaseKey !== key);
       renderAllOrderViews();
     }
@@ -535,8 +573,8 @@
         rate1kg: Number(document.getElementById("shipRate1kg").value || 90),
         rateExtraKg: Number(document.getElementById("shipRateExtraKg").value || 70)
       };
-      const res = await fetch(authUrl("/shippingSettings.json"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-      alert(res.ok ? "Shipping updated!" : "Auth expired, please re-login.");
+      const res = await authorizedFetch("/shippingSettings.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      alert(res.ok ? "Shipping updated!" : "Session expired, please sign in again.");
     }
 
     // ===== PROMO CODES (WITH CATEGORY SUPPORT) =====
@@ -558,14 +596,15 @@
       const minAmount = Number(document.getElementById("newPromoMin").value || 0);
       const category = document.getElementById("newPromoCategory").value || "all";
       if (!code || !discountPercent) return;
-      await fetch(authUrl("/promos.json"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, discountPercent, minAmount, category, active: true }) });
+      const res = await authorizedFetch("/promos.json", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, discountPercent, minAmount, category, active: true }) });
+      if (!res.ok) { alert("Session expired, please sign in again."); return; }
       document.getElementById("newPromoCode").value = "";
       document.getElementById("newPromoPercent").value = "";
       loadAdminPromos();
     }
 
     async function deletePromo(k) {
-      await fetch(authUrl(`/promos/${k}.json`), { method: "DELETE" });
+      await authorizedFetch(`/promos/${k}.json`, { method: "DELETE" });
       loadAdminPromos();
     }
 
@@ -613,8 +652,8 @@
     }
 
     async function saveProductsToCloud() {
-      const res = await fetch(authUrl("/products.json"), { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(adminProducts) });
-      alert(res.ok ? "Saved live!" : "Auth expired, please re-login.");
+      const res = await authorizedFetch("/products.json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(adminProducts) });
+      alert(res.ok ? "Saved live!" : "Session expired, please sign in again.");
     }
   </script>
 </body>
