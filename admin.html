@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Priya Ruchulu | Secure Admin Dashboard</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
-  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet">
-  <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: #FFF8EE; color: #261710; }
@@ -58,7 +58,7 @@
     <h2>Admin Login</h2>
     <p style="font-size:0.85rem; color:#6B5344; margin-bottom:8px;">Sign in with your authorized Admin Email & Password</p>
     <input type="email" id="adminEmail" placeholder="Admin Email" />
-    <input type="password" id="adminPass" placeholder="Password" onkeyup="if(event.key==='Enter') " />
+    <input type="password" id="adminPass" placeholder="Password" onkeyup="if(event.key==='Enter') loginWithFirebase()" />
     <button class="btn" style="width:100%; justify-content:center; margin-top:6px;" onclick="loginWithFirebase()">Sign In</button>
     <p id="authError" style="color:#DC2626; font-size:0.82rem; margin-top:8px;"></p>
   </div>
@@ -259,7 +259,7 @@
   </div>
 
   <script>
-    const DB_URL = "[https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app](https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app)";
+    const DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const FIREBASE_WEB_API_KEY = "AIzaSyCq6H1pH1NY2Az9FZ7L46WX-8GSJ9xMXbo";
     let authToken = sessionStorage.getItem("priya_fb_token") || "";
     let allOrdersCache = [];
@@ -277,9 +277,9 @@
 
     async function refreshFirebaseTokenIfNeeded() {
       const refTok = sessionStorage.getItem("priya_fb_refresh");
-      if (!refTok) return;
+      if (!refTok) return false;
       try {
-        const res = await fetch(`[https://securetoken.googleapis.com/v1/token?key=$](https://securetoken.googleapis.com/v1/token?key=$){FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refTok)}`
@@ -289,15 +289,19 @@
           authToken = data.id_token;
           sessionStorage.setItem("priya_fb_token", authToken);
           if (data.refresh_token) sessionStorage.setItem("priya_fb_refresh", data.refresh_token);
+          return true;
         }
       } catch (e) {}
+      return false;
     }
 
     async function authorizedFetch(path, options = {}) {
       let res = await fetch(authUrl(path), options);
       if (res.status === 401) {
-        await refreshFirebaseTokenIfNeeded();
-        res = await fetch(authUrl(path), options);
+        const refreshed = await refreshFirebaseTokenIfNeeded();
+        if (refreshed) {
+          res = await fetch(authUrl(path), options);
+        }
       }
       return res;
     }
@@ -308,13 +312,8 @@
       const errEl = document.getElementById("authError");
       errEl.textContent = "";
 
-      if (!FIREBASE_WEB_API_KEY || FIREBASE_WEB_API_KEY.includes("PASTE_YOUR")) {
-        errEl.textContent = "Error: FIREBASE_WEB_API_KEY is still not updated in admin.html (GitHub Pages cache may take 1-2 mins).";
-        return;
-      }
-
       try {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY.trim()}`, {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -329,7 +328,7 @@
         if (data.refreshToken) sessionStorage.setItem("priya_fb_refresh", data.refreshToken);
         unlockDashboard();
       } catch (e) {
-        errEl.textContent = "Network/Browser block: " + e.message + " (Check Ad-blocker, VPN, or internet connection)";
+        errEl.textContent = "Network error while signing in: " + e.message;
       }
     }
 
@@ -585,7 +584,7 @@
       if (res.ok) alert("Promotional Popup Banner saved & updated live!");
       else {
         const errData = await res.json().catch(() => ({}));
-        alert("Save failed (" + res.status + "): " + (errData.error || "Check Firebase Rules or Logout and Sign in again."));
+        alert("Save failed (" + res.status + "): " + (errData.error || "Please Logout and Sign in again."));
       }
     }
 
