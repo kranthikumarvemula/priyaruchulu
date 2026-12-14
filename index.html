@@ -78,6 +78,25 @@
     .status-shipped { background: #DBEAFE; color: #1E40AF; }
     .status-delivered { background: #DCFCE7; color: #15803D; }
 
+    /* Clear Cart Button */
+    .clear-cart-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFF;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .clear-cart-btn:hover {
+      background: #DC2626;
+      border-color: #DC2626;
+    }
+
     @media (max-width: 900px) { .hero-right-badges { display: none; } }
     @media (max-width: 768px) {
       .hero-wide-banner { height: auto; padding: 14px 0; flex-direction: column; }
@@ -308,7 +327,12 @@
   <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="cart-header">
-      <h3><i class="fa-solid fa-cart-shopping"></i> Shopping Cart (<span id="drawerCount">0</span>)</h3>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <h3><i class="fa-solid fa-cart-shopping"></i> Cart (<span id="drawerCount">0</span>)</h3>
+        <button type="button" id="clearCartBtn" class="clear-cart-btn" onclick="clearFullCart()" style="display:none;" title="Clear all items from cart">
+          <i class="fa-solid fa-trash-can"></i> Clear
+        </button>
+      </div>
       <button onclick="toggleCart()" class="close-btn">&times;</button>
     </div>
 
@@ -1135,6 +1159,14 @@
       renderCart();
     }
 
+    function clearFullCart() {
+      if (cart.length === 0) return;
+      cart = [];
+      removePromoCode();
+      saveCart();
+      renderCart();
+    }
+
     function saveCart() {
       localStorage.setItem("priya_ruchulu_cart", JSON.stringify(cart));
     }
@@ -1241,9 +1273,11 @@
       const countEl = document.getElementById("cartCount");
       const drawerCountEl = document.getElementById("drawerCount");
       const bottomCountEl = document.getElementById("bottomCartCount");
+      const clearBtn = document.getElementById("clearCartBtn");
       if (countEl) countEl.textContent = count;
       if (drawerCountEl) drawerCountEl.textContent = count;
       if (bottomCountEl) bottomCountEl.textContent = count;
+      if (clearBtn) clearBtn.style.display = count > 0 ? "inline-flex" : "none";
 
       const container = document.getElementById("cartItems");
       const progBox = document.getElementById("freeShipProgressBox");
