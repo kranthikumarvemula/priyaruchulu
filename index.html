@@ -53,11 +53,37 @@
     .hero-badge-item { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; font-weight: 700; color: #261710; }
     .hero-badge-item i { width: 28px; height: 28px; border-radius: 50%; background: #FFF0DB; color: #8B1E1E; display: grid; place-items: center; font-size: 0.88rem; }
     .modal-overlay { z-index: 2000 !important; }
+
+    /* Customer Account & Order History UI */
+    .account-btn {
+      background: #FFF7EC;
+      color: #8B1E1E;
+      border: 1.5px solid #EADBC8;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .account-btn:hover { border-color: #8B1E1E; }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .auth-tab { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #EADBC8; background: #FFF8EE; font-weight: 700; cursor: pointer; font-size: 0.86rem; }
+    .auth-tab.active { background: #8B1E1E; color: #FFF; border-color: #8B1E1E; }
+    .auth-field { width: 100%; padding: 10px 12px; border: 1px solid #D6C3AE; border-radius: 8px; font-size: 0.88rem; margin-bottom: 10px; font-family: inherit; }
+    .status-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+    .status-confirmed { background: #FEF3C7; color: #92400E; }
+    .status-shipped { background: #DBEAFE; color: #1E40AF; }
+    .status-delivered { background: #DCFCE7; color: #15803D; }
+
     @media (max-width: 900px) { .hero-right-badges { display: none; } }
     @media (max-width: 768px) {
       .hero-wide-banner { height: auto; padding: 14px 0; flex-direction: column; }
       .hero-bg-photo { position: relative; height: 180px; width: calc(100% - 24px); border-radius: 12px; margin-bottom: 10px; object-position: right center; }
       .hero-fade-overlay { display: none; }
+      .account-btn span { display: none; }
     }
   </style>
 </head>
@@ -90,6 +116,10 @@
       </div>
 
       <div class="nav-actions">
+        <button class="account-btn" onclick="openCustomerAccountModal()" id="headerAccountBtn" aria-label="Customer Account">
+          <i class="fa-solid fa-user"></i>
+          <span id="headerAccountLabel">Login / Sign Up</span>
+        </button>
         <button class="cart-btn" onclick="toggleCart()" aria-label="Open Cart">
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="cart-label">Cart</span>
@@ -108,6 +138,7 @@
         <a href="#shop" onclick="selectTab('nonveg', event)">Non-Veg Pickles</a>
         <a href="#shop" onclick="selectTab('uggu', event)">Childrens Uggu</a>
         <a href="#shop" onclick="selectTab('dryfruits', event)">Dry Fruits</a>
+        <a href="#my-orders" onclick="openCustomerAccountModal(event)">My Orders</a>
         <a href="#about">Our Story</a>
         <a href="#contact-footer">Contact & FSSAI</a>
       </div>
@@ -130,8 +161,9 @@
           <span class="badge" style="font-size:0.74rem; padding:4px 10px;"><i class="fa-solid fa-certificate"></i> FSSAI Certified • Reg: 20126132003285</span>
           <h2>Inti Vanta Ruchulu, <br><span>Prematho Mee Intiki!</span></h2>
           <p>Handcrafted Andhra Veg & Non-Veg Pickles, Children's Uggu & A-grade Dry Fruits—made fresh in small batches.</p>
-          <div class="hero-btns">
+          <div class="hero-btns" style="display:flex; gap:10px; flex-wrap:wrap;">
             <a href="#shop" class="btn btn-primary">Shop Now <i class="fa-solid fa-chevron-right"></i></a>
+            <button type="button" onclick="openCustomerAccountModal()" class="btn" style="background:#FFF; color:#8B1E1E; border:1.5px solid #8B1E1E;"><i class="fa-solid fa-box-open"></i> Track My Orders</button>
           </div>
         </div>
 
@@ -311,9 +343,14 @@
           <div class="bill-row total-row"><strong>Total Payable:</strong><strong id="cartTotal">₹0</strong></div>
         </div>
 
+        <div id="cartLoginPrompt" style="background:#FFF0DB; border:1px solid #EADBC8; border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:0.78rem; display:flex; justify-content:space-between; align-items:center;">
+          <span>Have an account? Login to auto-fill & save history</span>
+          <button type="button" onclick="toggleCart(false); openCustomerAccountModal();" style="background:#8B1E1E; color:#FFF; border:none; padding:4px 9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.74rem;">Sign In</button>
+        </div>
+
         <div class="customer-fields">
           <input type="text" id="custName" placeholder="Full Name *" required />
-          <input type="tel" id="custPhone" placeholder="Mobile Number *" required />
+          <input type="tel" id="custPhone" placeholder="10-Digit Mobile Number *" required />
           <textarea id="custAddress" rows="2" placeholder="Full Delivery Address with Pincode *" required></textarea>
         </div>
 
@@ -340,7 +377,7 @@
   <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
     <a href="#home"><i class="fa-solid fa-house"></i><span>Home</span></a>
     <a href="#shop" onclick="selectTab('all', event, true)"><i class="fa-solid fa-store"></i><span>Shop</span></a>
-    <button type="button" onclick="focusMobileSearch()"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
+    <button type="button" onclick="openCustomerAccountModal()"><i class="fa-solid fa-user"></i><span id="bottomAccountLabel">Account</span></button>
     <button type="button" onclick="toggleCart(true)">
       <i class="fa-solid fa-bag-shopping"></i>
       <span class="bottom-cart-badge" id="bottomCartCount">0</span>
@@ -353,6 +390,7 @@
   <script>
     const RAZORPAY_KEY_ID = "rzp_live_U9t0zAiRw9Tftj";
     const FIREBASE_DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FIREBASE_WEB_API_KEY = "PASTE_YOUR_FIREBASE_WEB_API_KEY_HERE";
     const SMS_WORKER_URL = "https://priyaruchulu-sms.kranthikumar-vemula799.workers.dev";
 
     let shippingConfig = JSON.parse(localStorage.getItem("pr_cache_shipping") || "null") || {
@@ -371,7 +409,6 @@
       dryfruits: { title: "Handpicked A-Grade Dry Fruits", subtitle: "Fresh, crunchy & hygienically sealed daily nutrition" }
     };
 
-    // Instant load from localStorage cache (0ms latency), then silently sync with Firebase
     let products = JSON.parse(localStorage.getItem("pr_cache_products") || "[]");
     let selectedWeightsMap = {};
     let selectedQtyMap = {};
@@ -380,6 +417,8 @@
     let activeCategory = "all";
     let cart = JSON.parse(localStorage.getItem("priya_ruchulu_cart") || "[]");
     let lastCompletedOrder = null;
+    let customerSession = JSON.parse(localStorage.getItem("pr_customer_session") || "null");
+    let customerOrdersHistory = [];
 
     document.addEventListener("DOMContentLoaded", () => {
       const searchEl = document.getElementById("searchInput");
@@ -387,11 +426,11 @@
       if (searchEl) searchEl.value = "";
       if (mobSearchEl) mobSearchEl.value = "";
 
+      updateCustomerUiState();
       renderCatalog();
       renderCart();
       handleUrlHash();
 
-      // Background sync without blocking UI
       Promise.all([
         syncProductsFromCloud(),
         syncShippingFromCloud(),
@@ -401,8 +440,380 @@
       checkAndShowPromoPopup();
     });
 
+    // ===== CUSTOMER SIGN UP, SIGN IN, PHONE-LINKED ORDER HISTORY & FREE EMAIL PASSWORD RESET =====
+    function normalize10DigitPhone(raw) {
+      return String(raw || "").replace(/\D/g, "").slice(-10);
+    }
+
+    function updateCustomerUiState() {
+      const headerLabel = document.getElementById("headerAccountLabel");
+      const bottomLabel = document.getElementById("bottomAccountLabel");
+      const loginPrompt = document.getElementById("cartLoginPrompt");
+
+      if (customerSession && customerSession.idToken) {
+        const firstName = (customerSession.name || "Account").split(" ")[0];
+        if (headerLabel) headerLabel.textContent = `${firstName} (Orders)`;
+        if (bottomLabel) bottomLabel.textContent = firstName;
+        if (loginPrompt) {
+          loginPrompt.innerHTML = `<span style="color:#15803D; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Logged in as ${customerSession.name} (${customerSession.phone})</span>`;
+        }
+        const nameEl = document.getElementById("custName");
+        const phoneEl = document.getElementById("custPhone");
+        const addrEl = document.getElementById("custAddress");
+        if (nameEl && !nameEl.value) nameEl.value = customerSession.name || "";
+        if (phoneEl && !phoneEl.value) phoneEl.value = customerSession.phone || "";
+        if (addrEl && !addrEl.value && customerSession.address) addrEl.value = customerSession.address;
+      } else {
+        if (headerLabel) headerLabel.textContent = "Login / Sign Up";
+        if (bottomLabel) bottomLabel.textContent = "Account";
+        if (loginPrompt) {
+          loginPrompt.innerHTML = `<span>Have an account? Login to auto-fill & track orders</span><button type="button" onclick="toggleCart(false); openCustomerAccountModal();" style="background:#8B1E1E; color:#FFF; border:none; padding:4px 9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.74rem;">Sign In</button>`;
+        }
+      }
+    }
+
+    async function refreshCustomerToken() {
+      if (!customerSession || !customerSession.refreshToken) return false;
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(customerSession.refreshToken)}`
+        });
+        const data = await res.json();
+        if (res.ok && data.id_token) {
+          customerSession.idToken = data.id_token;
+          if (data.refresh_token) customerSession.refreshToken = data.refresh_token;
+          localStorage.setItem("pr_customer_session", JSON.stringify(customerSession));
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function openCustomerAccountModal(e) {
+      if (e) e.preventDefault();
+      const modal = document.getElementById("productModal");
+      const content = document.getElementById("modalContent");
+
+      if (!customerSession || !customerSession.idToken) {
+        renderCustomerAuthForm("login");
+        modal.style.display = "flex";
+        return;
+      }
+
+      content.innerHTML = `<div style="text-align:center; padding:24px;"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.6rem; color:#8B1E1E;"></i><p style="margin-top:8px;">Loading your orders...</p></div>`;
+      modal.style.display = "flex";
+      await loadAndRenderCustomerDashboard();
+    }
+
+    function renderCustomerAuthForm(mode = "login") {
+      const content = document.getElementById("modalContent");
+      const isLogin = mode === "login";
+      const isSignup = mode === "signup";
+      const isForgot = mode === "forgot";
+
+      let formHtml = "";
+      if (isLogin) {
+        formHtml = `
+          <p style="font-size:0.82rem; color:#5C463A; margin-bottom:10px;">Sign in with your Registered Phone Number or Email ID</p>
+          <input type="text" id="custAuthIdentifier" class="auth-field" placeholder="10-Digit Phone Number or Email ID *" />
+          <input type="password" id="custAuthPass" class="auth-field" placeholder="Password *" onkeyup="if(event.key==='Enter') submitCustomerLogin()" />
+          <div style="text-align:right; margin:-4px 0 12px;">
+            <a href="#" onclick="renderCustomerAuthForm('forgot'); return false;" style="font-size:0.8rem; color:#8B1E1E; font-weight:700;">Forgot Password? (Free Email Reset)</a>
+          </div>
+          <button type="button" onclick="submitCustomerLogin()" class="btn btn-primary" style="width:100%; justify-content:center;">Sign In to My Account</button>
+        `;
+      } else if (isSignup) {
+        formHtml = `
+          <p style="font-size:0.82rem; color:#5C463A; margin-bottom:10px;">Create an account to track all orders placed with your phone number.</p>
+          <input type="text" id="regName" class="auth-field" placeholder="Full Name *" />
+          <input type="tel" id="regPhone" class="auth-field" placeholder="10-Digit Mobile Number *" />
+          <input type="email" id="regEmail" class="auth-field" placeholder="Email ID (For Free Password Reset) *" />
+          <textarea id="regAddress" class="auth-field" rows="2" placeholder="Default Delivery Address with Pincode *"></textarea>
+          <input type="password" id="regPass" class="auth-field" placeholder="Create Password (min 6 chars) *" />
+          <button type="button" onclick="submitCustomerSignup()" class="btn btn-primary" style="width:100%; justify-content:center;">Create Account</button>
+        `;
+      } else if (isForgot) {
+        formHtml = `
+          <p style="font-size:0.84rem; color:#5C463A; margin-bottom:10px;">Enter your registered <strong>Email ID</strong>. We will send a free password reset link directly to your email.</p>
+          <input type="email" id="forgotEmailInput" class="auth-field" placeholder="Registered Email ID *" />
+          <button type="button" onclick="submitCustomerPasswordReset()" class="btn btn-primary" style="width:100%; justify-content:center;">Send Free Reset Email</button>
+          <div style="text-align:center; margin-top:10px;">
+            <a href="#" onclick="renderCustomerAuthForm('login'); return false;" style="font-size:0.82rem; color:#8B1E1E; font-weight:700;">Back to Sign In</a>
+          </div>
+        `;
+      }
+
+      content.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="color:#8B1E1E;">Customer Account</h3>
+            <button onclick="closeModal()" class="close-btn">&times;</button>
+          </div>
+          ${!isForgot ? `
+            <div class="auth-tabs">
+              <button type="button" class="auth-tab ${isLogin ? "active" : ""}" onclick="renderCustomerAuthForm('login')">Sign In</button>
+              <button type="button" class="auth-tab ${isSignup ? "active" : ""}" onclick="renderCustomerAuthForm('signup')">New Sign Up</button>
+            </div>
+          ` : ""}
+          ${formHtml}
+          <p id="custAuthMsg" style="font-size:0.82rem; margin-top:10px; font-weight:600;"></p>
+        </div>
+      `;
+    }
+
+    async function submitCustomerSignup() {
+      const name = document.getElementById("regName").value.trim();
+      const phone = normalize10DigitPhone(document.getElementById("regPhone").value);
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const address = document.getElementById("regAddress").value.trim();
+      const password = document.getElementById("regPass").value;
+      const msgEl = document.getElementById("custAuthMsg");
+
+      if (!name || phone.length !== 10 || !email || !address || password.length < 6) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Please fill all fields (10-digit phone & min 6-char password).";
+        return;
+      }
+
+      msgEl.style.color = "#5C463A";
+      msgEl.textContent = "Creating your account...";
+
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          msgEl.style.color = "#DC2626";
+          msgEl.textContent = data?.error?.message === "EMAIL_EXISTS" ? "Email already registered! Please Sign In." : (data?.error?.message || "Sign up failed.");
+          return;
+        }
+
+        await fetch(`${FIREBASE_DB_URL}/customers/${data.localId}.json?auth=${encodeURIComponent(data.idToken)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid: data.localId, name, phone, email, address, createdAt: Date.now() })
+        });
+
+        const map = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
+        map[phone] = email;
+        localStorage.setItem("pr_phone_email_map", JSON.stringify(map));
+
+        customerSession = {
+          uid: data.localId,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          name,
+          phone,
+          email,
+          address
+        };
+        localStorage.setItem("pr_customer_session", JSON.stringify(customerSession));
+        updateCustomerUiState();
+        await loadAndRenderCustomerDashboard();
+      } catch (e) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Network error while creating account.";
+      }
+    }
+
+    async function submitCustomerLogin() {
+      const rawId = document.getElementById("custAuthIdentifier").value.trim();
+      const password = document.getElementById("custAuthPass").value;
+      const msgEl = document.getElementById("custAuthMsg");
+
+      if (!rawId || !password) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Enter your Phone/Email and Password.";
+        return;
+      }
+
+      msgEl.style.color = "#5C463A";
+      msgEl.textContent = "Signing in...";
+
+      let loginEmail = rawId.toLowerCase();
+      const phoneDigits = normalize10DigitPhone(rawId);
+      if (!rawId.includes("@") && phoneDigits.length === 10) {
+        const savedPhoneMap = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
+        if (savedPhoneMap[phoneDigits]) {
+          loginEmail = savedPhoneMap[phoneDigits];
+        } else {
+          msgEl.style.color = "#DC2626";
+          msgEl.textContent = "On a new device, please sign in with your registered Email ID once (phone login works automatically after).";
+          return;
+        }
+      }
+
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: loginEmail, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          msgEl.style.color = "#DC2626";
+          msgEl.textContent = "Invalid credentials. Check email/password or use Forgot Password.";
+          return;
+        }
+
+        const profRes = await fetch(`${FIREBASE_DB_URL}/customers/${data.localId}.json?auth=${encodeURIComponent(data.idToken)}`);
+        const prof = await profRes.json();
+
+        customerSession = {
+          uid: data.localId,
+          idToken: data.idToken,
+          refreshToken: data.refreshToken,
+          name: prof?.name || "Customer",
+          phone: prof?.phone || "",
+          email: loginEmail,
+          address: prof?.address || ""
+        };
+        if (customerSession.phone) {
+          const map = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
+          map[customerSession.phone] = loginEmail;
+          localStorage.setItem("pr_phone_email_map", JSON.stringify(map));
+        }
+        localStorage.setItem("pr_customer_session", JSON.stringify(customerSession));
+        updateCustomerUiState();
+        await loadAndRenderCustomerDashboard();
+      } catch (e) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Network error while signing in.";
+      }
+    }
+
+    async function submitCustomerPasswordReset() {
+      const email = document.getElementById("forgotEmailInput").value.trim().toLowerCase();
+      const msgEl = document.getElementById("custAuthMsg");
+      if (!email || !email.includes("@")) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Please enter your registered Email ID.";
+        return;
+      }
+
+      msgEl.style.color = "#5C463A";
+      msgEl.textContent = "Sending password reset email...";
+
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ requestType: "PASSWORD_RESET", email })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          msgEl.style.color = "#15803D";
+          msgEl.textContent = "Password reset link sent! Check your Email Inbox (and Spam folder), set a new password, and Sign In.";
+        } else {
+          msgEl.style.color = "#DC2626";
+          msgEl.textContent = data?.error?.message === "EMAIL_NOT_FOUND" ? "No account found with this Email ID." : (data?.error?.message || "Could not send reset email.");
+        }
+      } catch (e) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Network error.";
+      }
+    }
+
+    function customerLogout() {
+      customerSession = null;
+      localStorage.removeItem("pr_customer_session");
+      updateCustomerUiState();
+      closeModal();
+    }
+
+    async function loadAndRenderCustomerDashboard() {
+      const content = document.getElementById("modalContent");
+      let res = await fetch(`${FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(customerSession.idToken)}`);
+      if (res.status === 401) {
+        const refreshed = await refreshCustomerToken();
+        if (refreshed) {
+          res = await fetch(`${FIREBASE_DB_URL}/orders.json?auth=${encodeURIComponent(customerSession.idToken)}`);
+        } else {
+          customerLogout();
+          renderCustomerAuthForm("login");
+          return;
+        }
+      }
+
+      const allData = await res.json();
+      const myPhone = normalize10DigitPhone(customerSession.phone);
+      const myUid = customerSession.uid;
+
+      customerOrdersHistory = allData && typeof allData === "object" && !allData.error
+        ? Object.values(allData)
+            .filter(o => o && (o.customerUid === myUid || (myPhone && normalize10DigitPhone(o.customerPhone) === myPhone)))
+            .reverse()
+        : [];
+
+      const ordersHtml = customerOrdersHistory.length === 0
+        ? `<div style="text-align:center; padding:20px; background:#FFF8EE; border-radius:10px; font-size:0.86rem; color:#5C463A;">No orders found for mobile number <strong>${customerSession.phone}</strong> yet.</div>`
+        : customerOrdersHistory.map((o, idx) => {
+            const st = o.status || "Order Confirmed";
+            const pillClass = st.includes("Delivered") ? "status-delivered" : (st.includes("Shipped") ? "status-shipped" : "status-confirmed");
+            const itemsSummary = (o.items || []).map(i => `${i.name} (${i.weight}) × ${i.qty}`).join(", ");
+            return `
+              <div style="border:1px solid #EADBC8; border-radius:10px; padding:11px; margin-bottom:10px; background:#FFFDF9; text-align:left;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                  <strong style="color:#8B1E1E; font-size:0.9rem;">Order Id : ${o.orderId}</strong>
+                  <span class="status-pill ${pillClass}">${st}</span>
+                </div>
+                <div style="font-size:0.76rem; color:#6B5344; margin-bottom:5px;">${o.createdAt || ""}</div>
+                <div style="font-size:0.82rem; color:#261710; margin-bottom:8px;">${itemsSummary}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #EADBC8; padding-top:7px;">
+                  <strong style="font-size:0.86rem;">Paid: ₹${o.total}</strong>
+                  <button type="button" onclick="downloadHistoryOrderInvoice(${idx})" style="background:#8B1E1E; color:#FFF; border:none; padding:5px 10px; border-radius:6px; font-size:0.76rem; font-weight:700; cursor:pointer;">
+                    <i class="fa-solid fa-file-arrow-down"></i> Invoice PDF
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      content.innerHTML = `
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #EADBC8; padding-bottom:8px;">
+            <div>
+              <h3 style="color:#8B1E1E; font-size:1.1rem;">${customerSession.name}</h3>
+              <span style="font-size:0.78rem; color:#5C463A;"><i class="fa-solid fa-phone"></i> ${customerSession.phone} • ${customerSession.email}</span>
+            </div>
+            <button onclick="closeModal()" class="close-btn">&times;</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:0.9rem;">My Order History (${customerOrdersHistory.length})</strong>
+            <button type="button" onclick="customerLogout()" style="background:#FFF0DB; color:#8B1E1E; border:1px solid #EADBC8; padding:4px 10px; border-radius:6px; font-size:0.76rem; font-weight:700; cursor:pointer;">Logout</button>
+          </div>
+          <div style="max-height:54vh; overflow-y:auto;">${ordersHtml}</div>
+        </div>
+      `;
+    }
+
+    function downloadHistoryOrderInvoice(idx) {
+      const o = customerOrdersHistory[idx];
+      if (!o) return;
+      lastCompletedOrder = {
+        orderId: o.orderId,
+        paymentId: o.paymentId || "Online Paid",
+        createdAt: o.createdAt,
+        name: o.customerName,
+        phone: o.customerPhone,
+        address: o.customerAddress,
+        itemsList: o.items || [],
+        subtotal: o.subtotal,
+        discount: o.discount || 0,
+        shipping: o.shipping || 0,
+        total: o.total
+      };
+      downloadOrderInvoicePDF();
+    }
+
+    // ===== PROMO POPUP, CATALOG, CART & CHECKOUT =====
     async function checkAndShowPromoPopup() {
-      if (window.location.hash.startsWith("#policy-")) return;
+      if (window.location.hash.startsWith("#policy-") || window.location.hash === "#my-orders") return;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/promoBanner.json`);
         const banner = await res.json();
@@ -412,10 +823,7 @@
         const content = document.getElementById("modalContent");
         const code = (banner.promoCode || "CHRISTMAS03").toUpperCase();
         const termsLines = String(banner.terms || "• This offer is valid only for Veg Pickles.\n• Eligible for purchases above ₹1,099/- only.")
-          .split("\n")
-          .filter(Boolean)
-          .map(line => `<div>${line}</div>`)
-          .join("");
+          .split("\n").filter(Boolean).map(line => `<div>${line}</div>`).join("");
 
         const imgBlock = banner.imageUrl
           ? `<img src="${banner.imageUrl}" alt="${banner.title || "Festival Offer"}" style="width:100%; max-height:300px; object-fit:cover; border-radius:12px; margin-bottom:12px;" />`
@@ -461,14 +869,6 @@
       const mainSearch = document.getElementById("searchInput");
       if (mainSearch) mainSearch.value = val;
       filterProducts();
-    }
-
-    function focusMobileSearch() {
-      const mobInput = document.getElementById("mobileSearchInput");
-      if (mobInput) {
-        mobInput.scrollIntoView({ behavior: "smooth", block: "center" });
-        mobInput.focus();
-      }
     }
 
     async function syncProductsFromCloud() {
@@ -588,12 +988,8 @@
 
     function createProductCard(p) {
       const weights = getSortedWeightKeys(p.weights || { "250g": 150 });
-      if (!selectedWeightsMap[p.id] || !p.weights[selectedWeightsMap[p.id]]) {
-        selectedWeightsMap[p.id] = weights[0];
-      }
-      if (!selectedQtyMap[p.id]) {
-        selectedQtyMap[p.id] = 1;
-      }
+      if (!selectedWeightsMap[p.id] || !p.weights[selectedWeightsMap[p.id]]) selectedWeightsMap[p.id] = weights[0];
+      if (!selectedQtyMap[p.id]) selectedQtyMap[p.id] = 1;
 
       const activeWeight = selectedWeightsMap[p.id];
       const activePrice = p.weights[activeWeight];
@@ -982,6 +1378,7 @@
       if (hash === "#policy-terms") openPolicy("terms");
       if (hash === "#policy-refund") openPolicy("refund");
       if (hash === "#policy-shipping") openPolicy("shipping");
+      if (hash === "#my-orders") openCustomerAccountModal();
     }
 
     function generateOrderId() {
@@ -989,7 +1386,7 @@
     }
 
     async function sendAutoSmsFast2SMS(phone, orderId) {
-      const clean10Digit = phone.replace(/\D/g, "").slice(-10);
+      const clean10Digit = normalize10DigitPhone(phone);
       if (clean10Digit.length !== 10) return { ok: false };
       try {
         const res = await fetch(SMS_WORKER_URL, {
@@ -1105,10 +1502,10 @@
 
     function buildOrderSummary(orderId) {
       const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
+      const phone = normalize10DigitPhone(document.getElementById("custPhone").value);
       const address = document.getElementById("custAddress").value.trim();
       if (cart.length === 0) { alert("Your cart is empty! Please add items first."); return null; }
-      if (!name || !phone || !address) { alert("Please enter your Name, Mobile Number, and Delivery Address."); return null; }
+      if (!name || phone.length !== 10 || !address) { alert("Please enter your Name, 10-digit Mobile Number, and Delivery Address."); return null; }
 
       const itemsList = cart.map(item => ({
         name: item.name, weight: item.weight, qty: item.qty, price: item.price, lineTotal: item.price * item.qty
@@ -1125,10 +1522,22 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            orderId, customerName: summary.name, customerPhone: summary.phone, customerAddress: summary.address,
-            items: summary.itemsList, subtotal: summary.subtotal, discount: summary.discount, promoUsed: summary.promoUsed,
-            shipping: summary.shipping, total: summary.total, paymentMethod: "Razorpay Online", paymentId,
-            status: "Order Confirmed", dateKey: summary.dateKey, createdAt: summary.createdAt
+            orderId,
+            customerUid: customerSession?.uid || "",
+            customerName: summary.name,
+            customerPhone: summary.phone,
+            customerAddress: summary.address,
+            items: summary.itemsList,
+            subtotal: summary.subtotal,
+            discount: summary.discount,
+            promoUsed: summary.promoUsed,
+            shipping: summary.shipping,
+            total: summary.total,
+            paymentMethod: "Razorpay Online",
+            paymentId,
+            status: "Order Confirmed",
+            dateKey: summary.dateKey,
+            createdAt: summary.createdAt
           })
         });
       } catch (e) {}
@@ -1136,9 +1545,19 @@
 
     function showOrderSuccessPopup(orderId, summary, paymentId, smsResult) {
       lastCompletedOrder = { ...summary, orderId, paymentId };
-      const smsStatusBadge = smsResult.ok
-        ? `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-check-double"></i> SMS Sent & Invoice Downloaded Automatically!</div>`
-        : `<div style="background:#DCFCE7; color:#15803D; padding:7px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-file-circle-check"></i> Order Confirmed & Invoice Downloaded Automatically!</div>`;
+      const isLoggedIn = Boolean(customerSession && customerSession.idToken);
+
+      const statusBanner = isLoggedIn
+        ? `<div style="background:#DCFCE7; color:#15803D; padding:8px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-circle-check"></i> Order Saved to Your Account History & SMS Sent!</div>`
+        : `<div style="background:#DCFCE7; color:#15803D; padding:8px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-file-circle-check"></i> Order Confirmed & Invoice Downloaded Automatically!</div>`;
+
+      const actionButtons = isLoggedIn
+        ? `<button type="button" onclick="openCustomerAccountModal()" class="btn btn-primary" style="justify-content:center; width:100%;">
+             <i class="fa-solid fa-box-open"></i> View in My Orders & Invoice History
+           </button>`
+        : `<button type="button" onclick="downloadOrderInvoicePDF()" class="btn btn-primary" style="justify-content:center; width:100%;">
+             <i class="fa-solid fa-file-arrow-down"></i> Download Invoice Again (PDF)
+           </button>`;
 
       document.getElementById("modalContent").innerHTML = `
         <div style="text-align:center; padding:10px 6px;">
@@ -1146,7 +1565,7 @@
           <div style="width:64px; height:64px; border-radius:50%; background:#DCFCE7; color:#15803D; display:grid; place-items:center; margin:0 auto 12px; font-size:2rem;"><i class="fa-solid fa-circle-check"></i></div>
           <h2 style="color:#15803D; margin-bottom:6px;">Order Confirmed!</h2>
           <p style="color:#4A382E; font-size:0.92rem; margin-bottom:10px;">Thank you <strong>${summary.name}</strong>! Your Order Id is generated.</p>
-          ${smsStatusBadge}
+          ${statusBanner}
           <div style="background:#FFF8EE; border:1px dashed #D97706; border-radius:10px; padding:12px; margin-bottom:16px; text-align:left; font-size:0.88rem; line-height:1.6;">
             <div><strong>Order Id :</strong> <span style="color:#8B1E1E; font-size:1.08rem;">${orderId}</span></div>
             <div><strong>Customer Phone:</strong> ${summary.phone}</div>
@@ -1154,13 +1573,14 @@
             <div><strong>Payment ID:</strong> ${paymentId}</div>
             <div><strong>Status:</strong> 1. Order Confirmed</div>
           </div>
-          <button type="button" onclick="downloadOrderInvoicePDF()" class="btn btn-primary" style="justify-content:center; width:100%;">
-            <i class="fa-solid fa-file-arrow-down"></i> Download Invoice Again (PDF)
-          </button>
+          ${actionButtons}
         </div>
       `;
       document.getElementById("productModal").style.display = "flex";
-      setTimeout(() => { try { downloadOrderInvoicePDF(); } catch (e) {} }, 450);
+
+      if (!isLoggedIn) {
+        setTimeout(() => { try { downloadOrderInvoicePDF(); } catch (e) {} }, 450);
+      }
     }
 
     function payWithRazorpay() {
@@ -1168,16 +1588,13 @@
       const summary = buildOrderSummary(orderId);
       if (!summary) return;
 
-      let cleanPhone = summary.phone.replace(/\D/g, "");
-      if (cleanPhone.length === 10) cleanPhone = "+91" + cleanPhone;
-
       const rzp = new Razorpay({
         key: RAZORPAY_KEY_ID,
         amount: summary.total * 100,
         currency: "INR",
         name: "Priya Ruchulu",
         description: `Order Id : ${orderId}`,
-        prefill: { name: summary.name, contact: cleanPhone },
+        prefill: { name: summary.name, contact: "+91" + summary.phone },
         notes: { order_id: orderId, receipt_order_id: orderId, customer_name: summary.name, customer_phone: summary.phone, promo_used: summary.promoUsed, address: summary.address },
         theme: { color: "#8B1E1E" },
         handler: async function (response) {
