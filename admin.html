@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Priya Ruchulu | Secure Admin Dashboard</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
+  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet">
+  <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css)" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: #FFF8EE; color: #261710; }
@@ -78,7 +78,10 @@
     <div id="ordersSection">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
         <h2>Active Customer Orders (Day-Wise)</h2>
-        <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-amber" onclick="printTodaysOrders()"><i class="fa-solid fa-print"></i> Print Today's Orders</button>
+          <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
+        </div>
       </div>
       <div id="ordersList"></div>
     </div>
@@ -111,7 +114,7 @@
             <label>Upload Festival Banner Image (Auto-Compressed for Fast Load)</label>
             <input type="file" id="promoBannerFile" accept="image/*" onchange="handleBannerImageUpload(event)" style="padding:7px; background:#FFF8EE; border:1px dashed #D97706; border-radius:8px; width:100%;" />
             <div class="size-guide-box">
-              <strong>Recommended Banner Size:</strong> <strong>600 × 750 px (Portrait 4:5)</strong> or <strong>600 × 600 px (Square 1:1)</strong>. Any big photo will auto-resize to max 600px width (~45 KB) so site loads super fast!
+              <strong>Recommended Banner Size:</strong> <strong>600 × 750 px (Portrait 4:5)</strong> or <strong>600 × 600 px (Square 1:1)</strong>.
             </div>
           </div>
           <div>
@@ -189,7 +192,7 @@
       </div>
     </div>
 
-    <!-- 6. Products & Rates (Direct Photo Upload + Frame Fit) -->
+    <!-- 6. Products & Rates -->
     <div id="productsSection" style="display:none;">
       <div class="card" style="border-left: 4px solid #15803D;">
         <h2 style="margin-bottom:10px; color:#15803D;"><i class="fa-solid fa-circle-plus"></i> Add New Product With Photo</h2>
@@ -214,7 +217,7 @@
             <div class="size-guide-box">
               <strong><i class="fa-solid fa-crop-simple"></i> Frame Size & Auto-Fit Guide:</strong><br>
               • <strong>Ideal Frame Ratio:</strong> <strong>4 : 3 Landscape (600 × 450 px)</strong> — keep jar/product centered.<br>
-              • <strong>No Oversize / Slow Load:</strong> Even if you upload a 5MB mobile photo, our system automatically center-crops & compresses it to <strong>600 × 450 px (~35 KB)</strong> so PC & Mobile frames never break!
+              • Auto-crops & compresses to ~35 KB so PC & Mobile frames never break!
             </div>
           </div>
           <div>
@@ -231,7 +234,7 @@
           <div><label>Short Description *</label><input type="text" id="newProdDesc" placeholder="Fresh homemade Andhra delicacy..." /></div>
         </div>
 
-        <label style="margin-bottom:6px;">Pack Sizes & Prices (Enter prices for available weights) *</label>
+        <label style="margin-bottom:6px;">Pack Sizes & Prices *</label>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap:8px; margin-bottom:14px;">
           <div><label>50g (₹)</label><input type="number" id="newP50" placeholder="Optional" /></div>
           <div><label>100g (₹)</label><input type="number" id="newP100" placeholder="Optional" /></div>
@@ -256,8 +259,8 @@
   </div>
 
   <script>
-    const DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const FIREBASE_WEB_API_KEY = "AIzaSyCq6H1pH1NY2Az9FZ7L46WX-8GSJ9xMXbo";
+    const DB_URL = "[https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app](https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app)";
+    const FIREBASE_WEB_API_KEY = "PASTE_YOUR_FIREBASE_WEB_API_KEY_HERE";
     let authToken = sessionStorage.getItem("priya_fb_token") || "";
     let allOrdersCache = [];
     let adminProducts = [];
@@ -276,7 +279,7 @@
       const refTok = sessionStorage.getItem("priya_fb_refresh");
       if (!refTok) return;
       try {
-        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`[https://securetoken.googleapis.com/v1/token?key=$](https://securetoken.googleapis.com/v1/token?key=$){FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refTok)}`
@@ -306,7 +309,7 @@
       errEl.textContent = "";
 
       try {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`[https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$](https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$){FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -356,7 +359,79 @@
       });
     }
 
-    // ===== SMART 4:3 AUTO-CROP & COMPRESS FOR PRODUCT PHOTOS (600x450px) =====
+    // ===== PRINT TODAY'S ORDERS DISPATCH SHEET =====
+    function getTodayIstDateKey() {
+      const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      return `${ist.getFullYear()}-${String(ist.getMonth() + 1).padStart(2, "0")}-${String(ist.getDate()).padStart(2, "0")}`;
+    }
+
+    function printTodaysOrders() {
+      const todayKey = getTodayIstDateKey();
+      const todaysOrders = allOrdersCache.filter(o => o.dateKey === todayKey);
+
+      if (todaysOrders.length === 0) {
+        alert("No orders placed today (" + todayKey + ") yet!");
+        return;
+      }
+
+      const totalAmount = todaysOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const rowsHtml = todaysOrders.map((o, idx) => {
+        const itemsText = (o.items || []).map(i => `• ${escapeHtml(i.name)} (${escapeHtml(i.weight)}) × ${Number(i.qty)}`).join("<br>");
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(o.orderId)}</strong><br><small>${escapeHtml(o.status || "Order Confirmed")}</small></td>
+            <td><strong>${escapeHtml(o.customerName)}</strong><br>Ph: ${escapeHtml(o.customerPhone)}<br><small>${escapeHtml(o.customerAddress)}</small></td>
+            <td>${itemsText}</td>
+            <td><strong>₹${Number(o.total)}</strong><br><small>Ship: ₹${Number(o.shipping || 0)}</small></td>
+          </tr>
+        `;
+      }).join("");
+
+      const printWin = window.open("", "_blank", "width=900,height=700");
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Priya Ruchulu - Today's Orders (${todayKey})</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; color: #111; }
+            h2 { color: #8B1E1E; margin-bottom: 4px; }
+            .meta { font-size: 13px; margin-bottom: 14px; color: #444; }
+            table { width: 100%; border-collapse: collapse; font-size: 13px; }
+            th, td { border: 1px solid #CCC; padding: 8px 10px; text-align: left; vertical-align: top; }
+            th { background: #8B1E1E; color: #FFF; }
+            @media print { button { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <h2>PRIYA RUCHULU — TODAY'S ORDERS DISPATCH SHEET</h2>
+              <div class="meta">Date: <strong>${todayKey}</strong> | Total Orders: <strong>${todaysOrders.length}</strong> | Total Collection: <strong>₹${totalAmount}</strong> | FSSAI: 20126132003285</div>
+            </div>
+            <button onclick="window.print()" style="padding:8px 16px; background:#8B1E1E; color:#FFF; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Print Now</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;">#</th>
+                <th style="width:110px;">Order ID</th>
+                <th style="width:240px;">Customer & Shipping Address</th>
+                <th>Items & Pack Weights</th>
+                <th style="width:90px;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    // ===== SMART 4:3 AUTO-CROP & COMPRESS FOR PRODUCT PHOTOS =====
     function handleNewProductPhotoUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -365,25 +440,16 @@
       reader.onload = function (e) {
         const img = new Image();
         img.onload = function () {
-          const targetW = 600;
-          const targetH = 450; // Exact 4:3 card aspect ratio
-          const targetRatio = targetW / targetH;
+          const targetW = 600, targetH = 450, targetRatio = targetW / targetH;
           const srcRatio = img.width / img.height;
-
           let sx = 0, sy = 0, sWidth = img.width, sHeight = img.height;
-          if (srcRatio > targetRatio) {
-            sWidth = img.height * targetRatio;
-            sx = (img.width - sWidth) / 2;
-          } else {
-            sHeight = img.width / targetRatio;
-            sy = (img.height - sHeight) / 2;
-          }
+          if (srcRatio > targetRatio) { sWidth = img.height * targetRatio; sx = (img.width - sWidth) / 2; }
+          else { sHeight = img.width / targetRatio; sy = (img.height - sHeight) / 2; }
 
           const canvas = document.createElement("canvas");
           canvas.width = targetW;
           canvas.height = targetH;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
+          canvas.getContext("2d").drawImage(img, sx, sy, sWidth, sHeight, 0, 0, targetW, targetH);
 
           newProductImageData = canvas.toDataURL("image/jpeg", 0.80);
           const prevImg = document.getElementById("newProdPhotoPreview");
@@ -427,7 +493,6 @@
     function handleBannerImageUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       const reader = new FileReader();
       reader.onload = function (e) {
         const img = new Image();
@@ -512,11 +577,10 @@
         body: JSON.stringify(payload)
       });
 
-      if (res.ok) {
-        alert("Promotional Popup Banner saved & updated live!");
-      } else {
+      if (res.ok) alert("Promotional Popup Banner saved & updated live!");
+      else {
         const errData = await res.json().catch(() => ({}));
-        alert("Save failed (" + res.status + "): " + (errData.error || "Check Firebase Rules for promoBanner or Logout and Sign in again."));
+        alert("Save failed (" + res.status + "): " + (errData.error || "Check Firebase Rules or Logout and Sign in again."));
       }
     }
 
@@ -768,7 +832,6 @@
       await saveProductsToCloud();
       renderProductsEditor();
 
-      // Reset Add Product form cleanly
       document.getElementById("newProdName").value = "";
       document.getElementById("newProdTelugu").value = "";
       document.getElementById("newProdDesc").value = "";
