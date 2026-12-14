@@ -58,7 +58,7 @@
     <h2>Admin Login</h2>
     <p style="font-size:0.85rem; color:#6B5344; margin-bottom:8px;">Sign in with your authorized Admin Email & Password</p>
     <input type="email" id="adminEmail" placeholder="Admin Email" />
-    <input type="password" id="adminPass" placeholder="Password" onkeyup="if(event.key==='Enter') loginWithFirebase()" />
+    <input type="password" id="adminPass" placeholder="Password" onkeyup="if(event.key==='Enter') " />
     <button class="btn" style="width:100%; justify-content:center; margin-top:6px;" onclick="loginWithFirebase()">Sign In</button>
     <p id="authError" style="color:#DC2626; font-size:0.82rem; margin-top:8px;"></p>
   </div>
@@ -308,8 +308,13 @@
       const errEl = document.getElementById("authError");
       errEl.textContent = "";
 
+      if (!FIREBASE_WEB_API_KEY || FIREBASE_WEB_API_KEY.includes("PASTE_YOUR")) {
+        errEl.textContent = "Error: FIREBASE_WEB_API_KEY is still not updated in admin.html (GitHub Pages cache may take 1-2 mins).";
+        return;
+      }
+
       try {
-        const res = await fetch(`[https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$](https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$){FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY.trim()}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -324,7 +329,7 @@
         if (data.refreshToken) sessionStorage.setItem("priya_fb_refresh", data.refreshToken);
         unlockDashboard();
       } catch (e) {
-        errEl.textContent = "Network error while signing in.";
+        errEl.textContent = "Network/Browser block: " + e.message + " (Check Ad-blocker, VPN, or internet connection)";
       }
     }
 
