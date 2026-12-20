@@ -78,6 +78,18 @@
     .status-shipped { background: #DBEAFE; color: #1E40AF; }
     .status-delivered { background: #DCFCE7; color: #15803D; }
 
+    .spam-hint-box {
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #78350F;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      text-align: left;
+      line-height: 1.45;
+    }
+
     /* Clear Cart Button */
     .clear-cart-btn {
       background: rgba(255, 255, 255, 0.16);
@@ -442,6 +454,7 @@
     let cart = JSON.parse(localStorage.getItem("priya_ruchulu_cart") || "[]");
     let lastCompletedOrder = null;
     let customerSession = JSON.parse(localStorage.getItem("pr_customer_session") || "null");
+    let pendingVerifyAccount = JSON.parse(localStorage.getItem("pr_pending_verify") || "null");
     let customerOrdersHistory = [];
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -462,9 +475,39 @@
       ]).then(() => renderCart());
 
       checkAndShowPromoPopup();
+      trackWebsiteVisit();
     });
 
-    // ===== CUSTOMER SIGN UP, SIGN IN, PHONE-LINKED ORDER HISTORY & FREE EMAIL PASSWORD RESET =====
+    // ===== WEBSITE VISITOR VIEW COUNTER =====
+    async function trackWebsiteVisit() {
+      if (sessionStorage.getItem("pr_visit_counted")) return;
+      sessionStorage.setItem("pr_visit_counted", "1");
+
+      try {
+        const todayKey = getIstDateKey();
+        const [totalRes, dailyRes] = await Promise.all([
+          fetch(`${FIREBASE_DB_URL}/siteStats/totalViews.json`),
+          fetch(`${FIREBASE_DB_URL}/siteStats/daily/${todayKey}.json`)
+        ]);
+        const currentTotal = Number(await totalRes.json()) || 0;
+        const currentDaily = Number(await dailyRes.json()) || 0;
+
+        await Promise.all([
+          fetch(`${FIREBASE_DB_URL}/siteStats/totalViews.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(currentTotal + 1)
+          }),
+          fetch(`${FIREBASE_DB_URL}/siteStats/daily/${todayKey}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(currentDaily + 1)
+          })
+        ]);
+      } catch (e) {}
+    }
+
+    // ===== SECURE SIGN UP WITH MANDATORY EMAIL VERIFICATION, PHONE LOCK & SPAM HINT =====
     function normalize10DigitPhone(raw) {
       return String(raw || "").replace(/\D/g, "").slice(-10);
     }
@@ -474,12 +517,12 @@
       const bottomLabel = document.getElementById("bottomAccountLabel");
       const loginPrompt = document.getElementById("cartLoginPrompt");
 
-      if (customerSession && customerSession.idToken) {
+      if (customerSession && customerSession.idToken && customerSession.emailVerified) {
         const firstName = (customerSession.name || "Account").split(" ")[0];
         if (headerLabel) headerLabel.textContent = `${firstName} (Orders)`;
         if (bottomLabel) bottomLabel.textContent = firstName;
         if (loginPrompt) {
-          loginPrompt.innerHTML = `<span style="color:#15803D; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Logged in as ${customerSession.name} (${customerSession.phone})</span>`;
+          loginPrompt.innerHTML = `<span style="color:#15803D; font-weight:700;"><i class="fa-solid fa-circle-check"></i> Verified: ${customerSession.name} (${customerSession.phone})</span>`;
         }
         const nameEl = document.getElementById("custName");
         const phoneEl = document.getElementById("custPhone");
@@ -520,7 +563,13 @@
       const modal = document.getElementById("productModal");
       const content = document.getElementById("modalContent");
 
-      if (!customerSession || !customerSession.idToken) {
+      if (pendingVerifyAccount && pendingVerifyAccount.idToken) {
+        renderEmailVerificationScreen();
+        modal.style.display = "flex";
+        return;
+      }
+
+      if (!customerSession || !customerSession.idToken || !customerSession.emailVerified) {
         renderCustomerAuthForm("login");
         modal.style.display = "flex";
         return;
@@ -540,30 +589,33 @@
       let formHtml = "";
       if (isLogin) {
         formHtml = `
-          <p style="font-size:0.82rem; color:#5C463A; margin-bottom:10px;">Sign in with your Registered Phone Number or Email ID</p>
-          <input type="text" id="custAuthIdentifier" class="auth-field" placeholder="10-Digit Phone Number or Email ID *" />
+          <p style="font-size:0.82rem; color:#5C463A; margin-bottom:10px;">Sign in with your Registered Email ID or Phone Number</p>
+          <input type="text" id="custAuthIdentifier" class="auth-field" placeholder="Email ID or 10-Digit Phone Number *" />
           <input type="password" id="custAuthPass" class="auth-field" placeholder="Password *" onkeyup="if(event.key==='Enter') submitCustomerLogin()" />
           <div style="text-align:right; margin:-4px 0 12px;">
-            <a href="#" onclick="renderCustomerAuthForm('forgot'); return false;" style="font-size:0.8rem; color:#8B1E1E; font-weight:700;">Forgot Password? (Free Email Reset)</a>
+            <a href="#" onclick="renderCustomerAuthForm('forgot'); return false;" style="font-size:0.82rem; color:#8B1E1E; font-weight:700;">Forgot Password?</a>
           </div>
           <button type="button" onclick="submitCustomerLogin()" class="btn btn-primary" style="width:100%; justify-content:center;">Sign In to My Account</button>
         `;
       } else if (isSignup) {
         formHtml = `
-          <p style="font-size:0.82rem; color:#5C463A; margin-bottom:10px;">Create an account to track all orders placed with your phone number.</p>
+          <p style="font-size:0.82rem; color:#5C463A; margin-bottom:10px;">Register with your own Mobile Number & Email ID. Email verification is required before activating your account.</p>
           <input type="text" id="regName" class="auth-field" placeholder="Full Name *" />
-          <input type="tel" id="regPhone" class="auth-field" placeholder="10-Digit Mobile Number *" />
-          <input type="email" id="regEmail" class="auth-field" placeholder="Email ID (For Free Password Reset) *" />
-          <textarea id="regAddress" class="auth-field" rows="2" placeholder="Default Delivery Address with Pincode *"></textarea>
+          <input type="tel" id="regPhone" class="auth-field" placeholder="Your 10-Digit Mobile Number *" />
+          <input type="email" id="regEmail" class="auth-field" placeholder="Your Email ID (Verification link will be sent) *" />
+          <textarea id="regAddress" class="auth-field" rows="2" placeholder="Delivery Address with Pincode *"></textarea>
           <input type="password" id="regPass" class="auth-field" placeholder="Create Password (min 6 chars) *" />
-          <button type="button" onclick="submitCustomerSignup()" class="btn btn-primary" style="width:100%; justify-content:center;">Create Account</button>
+          <button type="button" onclick="submitCustomerSignup()" class="btn btn-primary" style="width:100%; justify-content:center;">Send Confirmation Link & Register</button>
         `;
       } else if (isForgot) {
         formHtml = `
-          <p style="font-size:0.84rem; color:#5C463A; margin-bottom:10px;">Enter your registered <strong>Email ID</strong>. We will send a free password reset link directly to your email.</p>
+          <p style="font-size:0.84rem; color:#5C463A; margin-bottom:10px;">Enter your registered <strong>Email ID</strong> to receive a password reset link.</p>
           <input type="email" id="forgotEmailInput" class="auth-field" placeholder="Registered Email ID *" />
-          <button type="button" onclick="submitCustomerPasswordReset()" class="btn btn-primary" style="width:100%; justify-content:center;">Send Free Reset Email</button>
-          <div style="text-align:center; margin-top:10px;">
+          <button type="button" onclick="submitCustomerPasswordReset()" class="btn btn-primary" style="width:100%; justify-content:center;">Send Password Reset Link</button>
+          <div class="spam-hint-box">
+            <i class="fa-solid fa-circle-info"></i> <strong>Tip:</strong> After clicking send, please check both your <strong>Email Inbox</strong> and <strong>Spam / Junk folder</strong>.
+          </div>
+          <div style="text-align:center; margin-top:12px;">
             <a href="#" onclick="renderCustomerAuthForm('login'); return false;" style="font-size:0.82rem; color:#8B1E1E; font-weight:700;">Back to Sign In</a>
           </div>
         `;
@@ -582,9 +634,125 @@
             </div>
           ` : ""}
           ${formHtml}
-          <p id="custAuthMsg" style="font-size:0.82rem; margin-top:10px; font-weight:600;"></p>
+          <div id="custAuthMsg" style="font-size:0.82rem; margin-top:10px; font-weight:600;"></div>
         </div>
       `;
+    }
+
+    function renderEmailVerificationScreen() {
+      const content = document.getElementById("modalContent");
+      const email = pendingVerifyAccount?.email || "";
+      content.innerHTML = `
+        <div style="text-align:center; padding:6px;">
+          <div style="display:flex; justify-content:flex-end;">
+            <button onclick="closeModal()" class="close-btn">&times;</button>
+          </div>
+          <div style="width:54px; height:54px; border-radius:50%; background:#FEF3C7; color:#D97706; display:grid; place-items:center; margin:0 auto 10px; font-size:1.5rem;">
+            <i class="fa-solid fa-envelope-circle-check"></i>
+          </div>
+          <h3 style="color:#8B1E1E; margin-bottom:6px;">Verify Your Email to Activate</h3>
+          <p style="font-size:0.86rem; color:#4A382E; margin-bottom:10px;">
+            We sent a confirmation link to <strong>${email}</strong>. Click the link in your email to verify your account.
+          </p>
+          <div class="spam-hint-box" style="margin-bottom:14px;">
+            <i class="fa-solid fa-triangle-exclamation"></i> <strong>Important:</strong> Did not see the email in Inbox? Please check your <strong>Spam / Junk folder</strong> and mark it as "Not Spam".
+          </div>
+          <div style="display:grid; gap:8px;">
+            <button type="button" onclick="confirmEmailVerifiedAndActivate()" class="btn btn-primary" style="width:100%; justify-content:center;">
+              <i class="fa-solid fa-check-double"></i> I Have Clicked the Link — Activate Account
+            </button>
+            <button type="button" onclick="resendVerificationEmail()" style="background:#FFF8EE; color:#8B1E1E; border:1px solid #EADBC8; padding:9px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+              Resend Confirmation Email
+            </button>
+            <button type="button" onclick="cancelPendingVerification()" style="background:none; border:none; color:#6B5344; font-size:0.78rem; cursor:pointer; text-decoration:underline;">
+              Cancel / Use Different Email
+            </button>
+          </div>
+          <p id="verifyStatusMsg" style="font-size:0.82rem; margin-top:10px; font-weight:600;"></p>
+        </div>
+      `;
+    }
+
+    async function sendFirebaseVerificationEmail(idToken) {
+      return fetch(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_WEB_API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestType: "VERIFY_EMAIL", idToken })
+      });
+    }
+
+    async function resendVerificationEmail() {
+      const msgEl = document.getElementById("verifyStatusMsg");
+      if (!pendingVerifyAccount?.idToken) return;
+      msgEl.style.color = "#5C463A";
+      msgEl.textContent = "Resending verification email...";
+      const res = await sendFirebaseVerificationEmail(pendingVerifyAccount.idToken);
+      if (res.ok) {
+        msgEl.style.color = "#15803D";
+        msgEl.textContent = "Verification email resent! Please check your Inbox and Spam folder.";
+      } else {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Please wait a minute before requesting another email.";
+      }
+    }
+
+    function cancelPendingVerification() {
+      pendingVerifyAccount = null;
+      localStorage.removeItem("pr_pending_verify");
+      renderCustomerAuthForm("signup");
+    }
+
+    async function confirmEmailVerifiedAndActivate() {
+      const msgEl = document.getElementById("verifyStatusMsg");
+      if (!pendingVerifyAccount?.idToken) return;
+      msgEl.style.color = "#5C463A";
+      msgEl.textContent = "Checking verification status...";
+
+      try {
+        const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken: pendingVerifyAccount.idToken })
+        });
+        const lookupData = await lookupRes.json();
+        const userRec = lookupData?.users?.[0];
+
+        if (!userRec || userRec.emailVerified !== true) {
+          msgEl.style.color = "#DC2626";
+          msgEl.textContent = "Email not verified yet! Open the link sent to your Email (check Spam folder too), then click Activate again.";
+          return;
+        }
+
+        const { uid, idToken, refreshToken, name, phone, email, address } = pendingVerifyAccount;
+
+        await fetch(`${FIREBASE_DB_URL}/phoneIndex/${phone}.json?auth=${encodeURIComponent(idToken)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid, email, verifiedAt: Date.now() })
+        });
+
+        await fetch(`${FIREBASE_DB_URL}/customers/${uid}.json?auth=${encodeURIComponent(idToken)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uid, name, phone, email, address, emailVerified: true, createdAt: Date.now() })
+        });
+
+        const map = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
+        map[phone] = email;
+        localStorage.setItem("pr_phone_email_map", JSON.stringify(map));
+
+        customerSession = { uid, idToken, refreshToken, name, phone, email, address, emailVerified: true };
+        localStorage.setItem("pr_customer_session", JSON.stringify(customerSession));
+
+        pendingVerifyAccount = null;
+        localStorage.removeItem("pr_pending_verify");
+
+        updateCustomerUiState();
+        await loadAndRenderCustomerDashboard();
+      } catch (e) {
+        msgEl.style.color = "#DC2626";
+        msgEl.textContent = "Network error while checking verification.";
+      }
     }
 
     async function submitCustomerSignup() {
@@ -597,14 +765,22 @@
 
       if (!name || phone.length !== 10 || !email || !address || password.length < 6) {
         msgEl.style.color = "#DC2626";
-        msgEl.textContent = "Please fill all fields (10-digit phone & min 6-char password).";
+        msgEl.textContent = "Please fill all fields (10-digit mobile number & min 6-char password).";
         return;
       }
 
       msgEl.style.color = "#5C463A";
-      msgEl.textContent = "Creating your account...";
+      msgEl.textContent = "Checking availability & sending verification link...";
 
       try {
+        const phoneCheckRes = await fetch(`${FIREBASE_DB_URL}/phoneIndex/${phone}.json`);
+        const existingPhone = await phoneCheckRes.json();
+        if (existingPhone && existingPhone.uid) {
+          msgEl.style.color = "#DC2626";
+          msgEl.textContent = "This mobile number is already registered with an account. Please Sign In instead.";
+          return;
+        }
+
         const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -617,17 +793,9 @@
           return;
         }
 
-        await fetch(`${FIREBASE_DB_URL}/customers/${data.localId}.json?auth=${encodeURIComponent(data.idToken)}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uid: data.localId, name, phone, email, address, createdAt: Date.now() })
-        });
+        await sendFirebaseVerificationEmail(data.idToken);
 
-        const map = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
-        map[phone] = email;
-        localStorage.setItem("pr_phone_email_map", JSON.stringify(map));
-
-        customerSession = {
+        pendingVerifyAccount = {
           uid: data.localId,
           idToken: data.idToken,
           refreshToken: data.refreshToken,
@@ -636,9 +804,8 @@
           email,
           address
         };
-        localStorage.setItem("pr_customer_session", JSON.stringify(customerSession));
-        updateCustomerUiState();
-        await loadAndRenderCustomerDashboard();
+        localStorage.setItem("pr_pending_verify", JSON.stringify(pendingVerifyAccount));
+        renderEmailVerificationScreen();
       } catch (e) {
         msgEl.style.color = "#DC2626";
         msgEl.textContent = "Network error while creating account.";
@@ -652,7 +819,7 @@
 
       if (!rawId || !password) {
         msgEl.style.color = "#DC2626";
-        msgEl.textContent = "Enter your Phone/Email and Password.";
+        msgEl.textContent = "Enter your Email/Phone and Password.";
         return;
       }
 
@@ -662,13 +829,19 @@
       let loginEmail = rawId.toLowerCase();
       const phoneDigits = normalize10DigitPhone(rawId);
       if (!rawId.includes("@") && phoneDigits.length === 10) {
-        const savedPhoneMap = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
-        if (savedPhoneMap[phoneDigits]) {
-          loginEmail = savedPhoneMap[phoneDigits];
+        const phoneRes = await fetch(`${FIREBASE_DB_URL}/phoneIndex/${phoneDigits}.json`).catch(() => null);
+        const phoneRec = phoneRes ? await phoneRes.json().catch(() => null) : null;
+        if (phoneRec && phoneRec.email) {
+          loginEmail = phoneRec.email;
         } else {
-          msgEl.style.color = "#DC2626";
-          msgEl.textContent = "On a new device, please sign in with your registered Email ID once (phone login works automatically after).";
-          return;
+          const savedPhoneMap = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
+          if (savedPhoneMap[phoneDigits]) {
+            loginEmail = savedPhoneMap[phoneDigits];
+          } else {
+            msgEl.style.color = "#DC2626";
+            msgEl.textContent = "Please sign in with your registered Email ID.";
+            return;
+          }
         }
       }
 
@@ -681,12 +854,36 @@
         const data = await res.json();
         if (!res.ok || !data.idToken) {
           msgEl.style.color = "#DC2626";
-          msgEl.textContent = "Invalid credentials. Check email/password or use Forgot Password.";
+          msgEl.textContent = "Invalid credentials. Check email/password or click Forgot Password.";
           return;
         }
 
+        const lookupRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_WEB_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken: data.idToken })
+        });
+        const lookupData = await lookupRes.json();
+        const userRec = lookupData?.users?.[0];
+
         const profRes = await fetch(`${FIREBASE_DB_URL}/customers/${data.localId}.json?auth=${encodeURIComponent(data.idToken)}`);
         const prof = await profRes.json();
+
+        if (!userRec || userRec.emailVerified !== true) {
+          pendingVerifyAccount = {
+            uid: data.localId,
+            idToken: data.idToken,
+            refreshToken: data.refreshToken,
+            name: prof?.name || "Customer",
+            phone: prof?.phone || phoneDigits,
+            email: loginEmail,
+            address: prof?.address || ""
+          };
+          localStorage.setItem("pr_pending_verify", JSON.stringify(pendingVerifyAccount));
+          await sendFirebaseVerificationEmail(data.idToken);
+          renderEmailVerificationScreen();
+          return;
+        }
 
         customerSession = {
           uid: data.localId,
@@ -695,7 +892,8 @@
           name: prof?.name || "Customer",
           phone: prof?.phone || "",
           email: loginEmail,
-          address: prof?.address || ""
+          address: prof?.address || "",
+          emailVerified: true
         };
         if (customerSession.phone) {
           const map = JSON.parse(localStorage.getItem("pr_phone_email_map") || "{}");
@@ -732,7 +930,7 @@
         const data = await res.json();
         if (res.ok) {
           msgEl.style.color = "#15803D";
-          msgEl.textContent = "Password reset link sent! Check your Email Inbox (and Spam folder), set a new password, and Sign In.";
+          msgEl.innerHTML = `Password reset link sent to <strong>${email}</strong>! Please check your <strong>Email Inbox and Spam / Junk folder</strong>, reset your password, and Sign In.`;
         } else {
           msgEl.style.color = "#DC2626";
           msgEl.textContent = data?.error?.message === "EMAIL_NOT_FOUND" ? "No account found with this Email ID." : (data?.error?.message || "Could not send reset email.");
@@ -775,7 +973,7 @@
         : [];
 
       const ordersHtml = customerOrdersHistory.length === 0
-        ? `<div style="text-align:center; padding:20px; background:#FFF8EE; border-radius:10px; font-size:0.86rem; color:#5C463A;">No orders found for mobile number <strong>${customerSession.phone}</strong> yet.</div>`
+        ? `<div style="text-align:center; padding:20px; background:#FFF8EE; border-radius:10px; font-size:0.86rem; color:#5C463A;">No orders found for your verified account yet.</div>`
         : customerOrdersHistory.map((o, idx) => {
             const st = o.status || "Order Confirmed";
             const pillClass = st.includes("Delivered") ? "status-delivered" : (st.includes("Shipped") ? "status-shipped" : "status-confirmed");
@@ -802,7 +1000,7 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #EADBC8; padding-bottom:8px;">
             <div>
-              <h3 style="color:#8B1E1E; font-size:1.1rem;">${customerSession.name}</h3>
+              <h3 style="color:#8B1E1E; font-size:1.1rem;">${customerSession.name} <span style="font-size:0.72rem; color:#15803D;">✔ Verified</span></h3>
               <span style="font-size:0.78rem; color:#5C463A;"><i class="fa-solid fa-phone"></i> ${customerSession.phone} • ${customerSession.email}</span>
             </div>
             <button onclick="closeModal()" class="close-btn">&times;</button>
@@ -1579,7 +1777,7 @@
 
     function showOrderSuccessPopup(orderId, summary, paymentId, smsResult) {
       lastCompletedOrder = { ...summary, orderId, paymentId };
-      const isLoggedIn = Boolean(customerSession && customerSession.idToken);
+      const isLoggedIn = Boolean(customerSession && customerSession.idToken && customerSession.emailVerified);
 
       const statusBanner = isLoggedIn
         ? `<div style="background:#DCFCE7; color:#15803D; padding:8px 10px; border-radius:8px; font-size:0.82rem; font-weight:700; margin-bottom:12px;"><i class="fa-solid fa-circle-check"></i> Order Saved to Your Account History & SMS Sent!</div>`
