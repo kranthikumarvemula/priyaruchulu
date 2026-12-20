@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Priya Ruchulu | Secure Admin Dashboard</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B1E1E'/%3E%3Crect x='20' y='13' width='24' height='6' rx='3' fill='%23FDE8CD'/%3E%3Crect x='17' y='21' width='30' height='30' rx='7' fill='%23D97706'/%3E%3Ctext x='32' y='41' font-family='Georgia, serif' font-size='16' font-weight='bold' fill='%23FFFBF5' text-anchor='middle'%3EPR%3C/text%3E%3C/svg%3E" />
+  <link href="[https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet">
+  <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css](https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css)" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
     body { background: #FFF8EE; color: #261710; }
@@ -65,6 +65,18 @@
 
   <!-- Main Admin Dashboard -->
   <div id="dashboard" class="container" style="display:none;">
+    <!-- Live Website Visitor Stats -->
+    <div class="summary-banner" style="margin-bottom:16px;">
+      <div class="stat-box" style="border-left:4px solid #8B1E1E;">
+        <span><i class="fa-solid fa-eye"></i> Total Website Views</span>
+        <strong id="adminTotalViews">0</strong>
+      </div>
+      <div class="stat-box" style="border-left:4px solid #15803D;">
+        <span><i class="fa-solid fa-calendar-day"></i> Today's Views</span>
+        <strong id="adminTodayViews" style="color:#15803D;">0</strong>
+      </div>
+    </div>
+
     <div class="tabs">
       <button class="tab-btn active" id="tabOrders" onclick="switchAdminTab('orders')"><i class="fa-solid fa-bag-shopping"></i> Orders (<span id="activeOrderCountBadge">0</span>)</button>
       <button class="tab-btn" id="tabCompleted" onclick="switchAdminTab('completed')"><i class="fa-solid fa-circle-check"></i> Completed (<span id="completedOrderCountBadge">0</span>)</button>
@@ -80,7 +92,7 @@
         <h2>Active Customer Orders (Day-Wise)</h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-amber" onclick="printTodaysOrders()"><i class="fa-solid fa-print"></i> Print Today's Orders</button>
-          <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
+          <button class="btn" onclick="loadOrders(); loadVisitorStats();"><i class="fa-solid fa-rotate"></i> Refresh Orders</button>
         </div>
       </div>
       <div id="ordersList"></div>
@@ -90,7 +102,7 @@
     <div id="completedSection" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
         <h2>Completed Orders (Delivered & Feedback)</h2>
-        <button class="btn" onclick="loadOrders()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        <button class="btn" onclick="loadOrders(); loadVisitorStats();"><i class="fa-solid fa-rotate"></i> Refresh</button>
       </div>
       <div id="completedSummaryStats" class="summary-banner"></div>
       <div id="completedOrdersList"></div>
@@ -259,7 +271,7 @@
   </div>
 
   <script>
-    const DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const DB_URL = "[https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app](https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app)";
     const FIREBASE_WEB_API_KEY = "AIzaSyCq6H1pH1NY2Az9FZ7L46WX-8GSJ9xMXbo";
     let authToken = sessionStorage.getItem("priya_fb_token") || "";
     let allOrdersCache = [];
@@ -279,7 +291,7 @@
       const refTok = sessionStorage.getItem("priya_fb_refresh");
       if (!refTok) return false;
       try {
-        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`[https://securetoken.googleapis.com/v1/token?key=$](https://securetoken.googleapis.com/v1/token?key=$){FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refTok)}`
@@ -313,7 +325,7 @@
       errEl.textContent = "";
 
       try {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`[https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$](https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$){FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -347,10 +359,26 @@
       document.getElementById("dashboard").style.display = "block";
       document.getElementById("logoutBtn").style.display = "inline-flex";
       loadOrders();
+      loadVisitorStats();
       loadPromoBannerSettings();
       loadShippingSettings();
       loadAdminPromos();
       loadProductsEditor();
+    }
+
+    // ===== LOAD WEBSITE VISITOR COUNT =====
+    async function loadVisitorStats() {
+      try {
+        const todayKey = getTodayIstDateKey();
+        const [totalRes, dailyRes] = await Promise.all([
+          fetch(`${DB_URL}/siteStats/totalViews.json`),
+          fetch(`${DB_URL}/siteStats/daily/${todayKey}.json`)
+        ]);
+        const total = Number(await totalRes.json()) || 0;
+        const today = Number(await dailyRes.json()) || 0;
+        document.getElementById("adminTotalViews").textContent = total.toLocaleString("en-IN");
+        document.getElementById("adminTodayViews").textContent = today.toLocaleString("en-IN");
+      } catch (e) {}
     }
 
     function switchAdminTab(tab) {
