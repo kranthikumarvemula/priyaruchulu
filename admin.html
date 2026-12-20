@@ -271,7 +271,7 @@
   </div>
 
   <script>
-    const DB_URL = "[https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app](https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app)";
+    const DB_URL = "https://priya-ruchulu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const FIREBASE_WEB_API_KEY = "AIzaSyCq6H1pH1NY2Az9FZ7L46WX-8GSJ9xMXbo";
     let authToken = sessionStorage.getItem("priya_fb_token") || "";
     let allOrdersCache = [];
@@ -291,7 +291,7 @@
       const refTok = sessionStorage.getItem("priya_fb_refresh");
       if (!refTok) return false;
       try {
-        const res = await fetch(`[https://securetoken.googleapis.com/v1/token?key=$](https://securetoken.googleapis.com/v1/token?key=$){FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refTok)}`
@@ -325,12 +325,19 @@
       errEl.textContent = "";
 
       try {
-        const res = await fetch(`[https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$](https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$){FIREBASE_WEB_API_KEY}`, {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_WEB_API_KEY}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email, password, returnSecureToken: true })
         });
-        const data = await res.json();
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          errEl.textContent = "Server returned HTML instead of JSON. Status: " + res.status + " | URL: " + res.url;
+          return;
+        }
         if (!res.ok || !data.idToken) {
           errEl.textContent = "Login failed: " + (data?.error?.message || "Invalid email or password");
           return;
@@ -343,7 +350,6 @@
         errEl.textContent = "Network error while signing in: " + e.message;
       }
     }
-
     function logoutAdmin() {
       sessionStorage.removeItem("priya_fb_token");
       sessionStorage.removeItem("priya_fb_refresh");
