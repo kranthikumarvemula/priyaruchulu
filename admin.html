@@ -370,6 +370,14 @@
       loadShippingSettings();
       loadAdminPromos();
       loadProductsEditor();
+
+      // Auto-refresh Orders & Visitor Views every 1 minute (60,000 ms)
+      if (!window.adminAutoRefreshTimer) {
+        window.adminAutoRefreshTimer = setInterval(() => {
+          loadOrders();
+          loadVisitorStats();
+        }, 60000);
+      }
     }
 
     // ===== LOAD WEBSITE VISITOR COUNT =====
